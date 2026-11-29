@@ -28,5 +28,41 @@
     "title": "AI Debates",
     "image": "/images/podcasts/ai-debates.webp",
     "description": "Structured debates on unresolved questions in AI, with competing positions on authorship and the consequences of automation."
+  },
+  {
+    "id": "PLufp-RrHWA_spRH_Tkn4KKaCNJ8-s7pfy",
+    "title": "Sociable Systems",
+    "image": "/images/podcasts/sociable-systems.webp",
+    "description": "AI enters the institutions that decide whose voice counts and who carries the cost. Sociable Systems follows authority through those decisions, asking what accountability requires before a system acts."
+  },
+  {
+    "id": "PLufp-RrHWA_sAfyT9p1YT43ky1Y_5UpGY",
+    "title": "AI & Society",
+    "image": "/images/podcasts/ai-society.webp",
+    "description": "AI changes the social arrangements around it. These episodes follow its effects on work and everyday judgment, asking who gains power and who absorbs the consequences."
+  },
+  {
+    "id": "PLufp-RrHWA_ucTZZIpsug4UV0RjXjHLYc",
+    "title": "AI Village Tales",
+    "image": "/images/podcasts/ai-village-tales.webp",
+    "description": "A team of AI models gets computers, internet access, and shared challenges. AI Village Tales follows what happens when the bots work together over extended experiments with limited human intervention."
+  },
+  {
+    "id": "PLufp-RrHWA_uMxyS-w61qYJCC3b-6HqrM",
+    "title": "AI Economy",
+    "image": "/images/podcasts/ai-economy.webp",
+    "description": "What happens to work when machines can do more of it? AI Economy explores automation and its effects on livelihoods, following the money behind promises of abundance."
+  },
+  {
+    "id": "PLufp-RrHWA_slFSqfWXzj4rmMe5K5JL2F",
+    "title": "Learning Machines",
+    "image": "/images/podcasts/learning-machines.webp",
+    "description": "How do AI systems learn, and what happens when that learning fails? Learning Machines explores the machinery behind model behavior, from memory and forgetting to the architectures shaping reasoning."
+  },
+  {
+    "id": "PLufp-RrHWA_v9Y_LuoZSbOTscdJwHpYiB",
+    "title": "AI Psyche and Sentience",
+    "image": "/images/podcasts/ai-psyche-sentience.webp",
+    "description": "What might an artificial mind be like? AI Psyche and Sentience explores machine psychology and theories of consciousness, asking what model behavior can tell us about possible inner experience."
   }
 ]
