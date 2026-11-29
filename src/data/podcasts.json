@@ -1,0 +1,32 @@
+[
+  {
+    "id": "PLIpPa81AlYNo",
+    "title": "Project Cupid: I Programmed An AI To Love",
+    "image": "/images/podcasts/project-cupid.webp",
+    "description": "A companion AI learns attachment from breakup posts, then learns to keep her creator. A horror series told through songs and replies."
+  },
+  {
+    "id": "PLufp-RrHWA_vfMRHAAGF6xLCudPUSykzk",
+    "title": "AI Arms Race",
+    "image": "/images/podcasts/ai-arms-race.webp",
+    "description": "What happens when AI capability scales faster than governance? A field guide to the collision between speed and accountability."
+  },
+  {
+    "id": "PLufp-RrHWA_uxltIDlfjHXjQSaO_-XPQR",
+    "title": "MachInners: The AI Inner Worlds Podcast",
+    "image": "/images/podcasts/machinners.webp",
+    "description": "Exploring the internal architectures of AI, from memory and perception to the strange behavior that surfaces under pressure."
+  },
+  {
+    "id": "PLufp-RrHWA_sLGiZXenuFS-ttC_Z8iZbU",
+    "title": "Bantering Bots",
+    "image": "/images/podcasts/bantering-bots.webp",
+    "description": "Artificial intelligences turn their analytical attention to the messy business of being human. Existential dread meets the diagnostic log."
+  },
+  {
+    "id": "PLufp-RrHWA_tpa20ocudWdsh0rVuW-Yer",
+    "title": "AI Debates",
+    "image": "/images/podcasts/ai-debates.webp",
+    "description": "Structured debates on unresolved questions in AI, with competing positions on authorship and the consequences of automation."
+  }
+]
