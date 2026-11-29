@@ -41,7 +41,7 @@ export default async function LatestMusic() {
     ...recent.filter((video) => !knownIds.has(video.id)),
     ...catalog,
   ]
-  const releases: MusicRelease[] = videos.slice(0, 6).map((video) => ({
+  const releases: MusicRelease[] = videos.slice(0, 12).map((video) => ({
     ...video,
     url: `https://www.youtube.com/watch?v=${video.id}`,
     image: `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`,
