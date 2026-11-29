@@ -102,6 +102,22 @@ html.embedded header{padding-top:62px}
       <button data-preset="triangle">Lagrange</button><button data-preset="binary">Binary + Third</button>
       <button data-preset="chaos">Perturbed 8</button><button data-preset="random">Random</button>
     </div></fieldset>
+    <fieldset><legend>2013 periodic families</legend><div class="presets">
+      <button data-preset="butterfly1">Butterfly I</button>
+      <button data-preset="butterfly2">Butterfly II</button>
+      <button data-preset="butterfly3">Butterfly III</button>
+      <button data-preset="butterfly4">Butterfly IV</button>
+      <button data-preset="moth1">Moth I</button>
+      <button data-preset="moth2">Moth II</button>
+      <button data-preset="moth3">Moth III</button>
+      <button data-preset="goggles">Goggles</button>
+      <button data-preset="bumblebee">Bumblebee</button>
+      <button data-preset="dragonfly">Dragonfly</button>
+      <button data-preset="yarn">Yarn</button>
+      <button data-preset="yinyang1a">Yin-yang Ia</button>
+      <button data-preset="yinyang1b">Yin-yang Ib</button>
+      <button data-preset="yinyang2">Yin-yang II</button>
+    </div></fieldset>
     <p id="note"></p>
     <label class="slider" for="speed"><span>Speed</span><output></output><input type="range" id="speed" min=".15" max="3" step=".05" value="1"></label>
     <fieldset><legend>Camera</legend>
@@ -160,6 +176,24 @@ function resize() {
 // ─────────────────────────────────────────────────────────────
 //  Presets
 // ─────────────────────────────────────────────────────────────
+// Šuvakov–Dmitrašinović setup: equal masses at (−1,0), (1,0), (0,0);
+// outer pair moves with (p1,p2), the middle body with (−2p1,−2p2). G = 1.
+function sdOrbit(name, p1, p2, T) {
+  return {
+    note: `<em>${name}</em>, one of the periodic orbits found by Šuvakov and ` +
+          `Dmitrašinović in 2013 (period T ≈ ${T}). Most of these are unstable: ` +
+          'the pattern traces cleanly for a few periods, then rounding errors grow ' +
+          'and the system slides back into chaos.',
+    build() {
+      return [
+        { m: 1, x: -1, y: 0, vx: p1,    vy: p2,    color: COLORS[0] },
+        { m: 1, x:  1, y: 0, vx: p1,    vy: p2,    color: COLORS[1] },
+        { m: 1, x:  0, y: 0, vx: -2*p1, vy: -2*p2, color: COLORS[2] },
+      ];
+    },
+  };
+}
+
 const PRESETS = {
   burrau: {
     note: 'Masses 3·4·5 start from rest on a 3-4-5 triangle. The triple ' +
@@ -227,6 +261,23 @@ const PRESETS = {
       return b;
     },
   },
+
+
+  // Šuvakov & Dmitrašinović (2013) zero-angular-momentum families.
+  butterfly1: sdOrbit('Butterfly I', 0.306893, 0.125507, 6.2356),
+  butterfly2: sdOrbit('Butterfly II', 0.392955, 0.097579, 7.0039),
+  butterfly3: sdOrbit('Butterfly III', 0.405916, 0.230163, 13.8658),
+  butterfly4: sdOrbit('Butterfly IV', 0.350112, 0.079339, 79.4759),
+  moth1: sdOrbit('Moth I', 0.464445, 0.39606, 14.8939),
+  moth2: sdOrbit('Moth II', 0.439166, 0.452968, 28.6703),
+  moth3: sdOrbit('Moth III', 0.383444, 0.377364, 25.8406),
+  goggles: sdOrbit('Goggles', 0.0833, 0.127889, 10.4668),
+  bumblebee: sdOrbit('Bumblebee', 0.184279, 0.587188, 63.5345),
+  dragonfly: sdOrbit('Dragonfly', 0.080584, 0.588836, 21.271),
+  yarn: sdOrbit('Yarn', 0.559064, 0.349192, 55.5018),
+  yinyang1a: sdOrbit('Yin-yang Ia', 0.513938, 0.304736, 17.3284),
+  yinyang1b: sdOrbit('Yin-yang Ib', 0.282699, 0.327209, 10.9636),
+  yinyang2: sdOrbit('Yin-yang II', 0.416822, 0.330333, 55.7898),
 
   random: {
     note: 'Random masses, positions and velocities. Almost every generic ' +
