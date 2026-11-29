@@ -7,7 +7,7 @@
     /* Height of the site header. The Observatory (and any other full-bleed
        instrument) sizes itself against this so it fills the viewport exactly
        instead of being clipped by the bar above it. */
-    --nav-h: calc(6rem + 1px); /* h-24 plus the header's bottom border */
+    --nav-h: calc(9rem + 1px); /* h-24 navigation + h-12 writing tabs, including their border, + header border */
 
     /* The house palette, borrowed from the Atlas — which was the only part of
        the site with a real one. Warm paper on near-black, rather than the

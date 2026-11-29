@@ -13,7 +13,7 @@ import { Menu, X } from 'lucide-react'
  * room — so the long tail (Creative, World Workshop, Soulspaces) that
  * never fit in the desktop bar is reachable in two taps.
  *
- * The header holds a fixed 6rem height, published as `--nav-h` in globals.css,
+ * The header and writing tabs hold a fixed 9rem height, published as `--nav-h` in globals.css,
  * so full-bleed routes like the Observatory can size against it.
  *
  * Lives as a client component so the root layout can stay server-rendered;
@@ -102,6 +102,13 @@ export default function SiteNav() {
           >
             <Menu size={26} aria-hidden="true" />
           </button>
+        </div>
+      </nav>
+
+      <nav className="h-12 border-t border-gray-800 bg-teal-950/20" aria-label="Books and writing">
+        <div className="container mx-auto flex h-full items-center gap-6 px-4 text-sm">
+          <a href="/something-there-is" className="whitespace-nowrap font-semibold text-[var(--cream)] hover:text-amber-200 transition-colors">Something There Is</a>
+          <a href="https://medium.com/@liezlc_48039" target="_blank" rel="noopener noreferrer" className="whitespace-nowrap text-teal-200 hover:text-teal-100 transition-colors" aria-label="Medium (opens in new tab)">Medium ↗</a>
         </div>
       </nav>
 
