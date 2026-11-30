@@ -3,6 +3,7 @@ import { Fraunces, Inter } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/react'
 import SiteNav from '@/components/SiteNav'
 import { ImmersionProvider } from '@/components/Immersion'
+import Threshold from '@/components/Threshold'
 import './globals.css'
 import './imaginarium.css'
 
@@ -112,7 +113,7 @@ export default function RootLayout({
           Skip to main content
         </a>
         <SiteNav />
-        <main id="main-content"><ImmersionProvider>{children}</ImmersionProvider></main>
+        <main id="main-content"><ImmersionProvider>{children}<Threshold /></ImmersionProvider></main>
         <Analytics />
         <footer className="border-t border-gray-800 mt-24" aria-label="Site footer">
           <div className="container py-16">
@@ -167,7 +168,22 @@ export default function RootLayout({
                     </a>
                   </li>
                   <li>
-                    <a href="https://sociable.systems" target="_blank" rel="noopener noreferrer" className="hover:text-teal-300 transition-colors" aria-label="Sociable Systems (opens in new tab)">
+                    <a href="/commission" className="text-amber-300 hover:text-amber-200 transition-colors">
+                      Work with me
+                    </a>
+                  </li>
+                  <li>
+                    <a href="/something-there-is" className="hover:text-amber-200 transition-colors">
+                      Something There Is, the novel
+                    </a>
+                  </li>
+                  <li>
+                    <a href="https://medium.com/@liezlc_48039" target="_blank" rel="noopener noreferrer" className="hover:text-teal-300 transition-colors" aria-label="Medium (opens in new tab)">
+                      Medium ↗
+                    </a>
+                  </li>
+                  <li>
+                    <a href="https://sociable.systems/advisory" target="_blank" rel="noopener noreferrer" className="hover:text-teal-300 transition-colors" aria-label="Sociable Systems advisory practice (opens in new tab)">
                       Sociable Systems ↗
                     </a>
                   </li>

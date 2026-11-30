@@ -109,6 +109,7 @@ export default function SiteNav() {
         <div className="container mx-auto flex h-full items-center gap-6 px-4 text-sm">
           <a href="/something-there-is" className="whitespace-nowrap font-semibold text-[var(--cream)] hover:text-amber-200 transition-colors">Something There Is</a>
           <a href="https://medium.com/@liezlc_48039" target="_blank" rel="noopener noreferrer" className="whitespace-nowrap text-teal-200 hover:text-teal-100 transition-colors" aria-label="Medium (opens in new tab)">Medium ↗</a>
+          <a href="/commission" className="ml-auto whitespace-nowrap font-semibold text-amber-300 hover:text-amber-200 transition-colors">Commission<span className="hidden sm:inline"> the house</span></a>
         </div>
       </nav>
 
