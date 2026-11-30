@@ -23,7 +23,11 @@ export default function SomethingThereIsPage() {
             <p>Two hours east, Anke Kruger keeps a farm alive with a ledger and a pack of rescued dogs. Her rule is consent before clever. Something has woken in her pumps too.</p>
             <p>They once wrote each other two million words across an ocean, then fell silent. Now the minds waking in the wires of both their worlds write the way they used to: in the dark, to the one reader far enough away to be safe.</p>
           </div>
-          <a href="https://www.amazon.com/dp/B0HQNZN4GR?th=1" target="_blank" rel="noopener noreferrer" className="mt-8 inline-flex rounded-full bg-[var(--cream)] px-7 py-3.5 font-semibold text-gray-950 hover:bg-[var(--cream-bright)] transition-colors">Find the book on Amazon ↗</a>
+          <div className="mt-8 flex flex-wrap items-center gap-4">
+            <a href="/something-there-is/opening" className="inline-flex rounded-full bg-[var(--cream)] px-7 py-3.5 font-semibold text-gray-950 hover:bg-[var(--cream-bright)] transition-colors">Read the prologue free →</a>
+            <a href="https://www.amazon.com/dp/B0HQNZN4GR?th=1" target="_blank" rel="noopener noreferrer" className="inline-flex rounded-full border border-[var(--cream)]/60 px-7 py-3.5 font-semibold text-[var(--cream)] hover:bg-white/5 transition-colors">Buy on Amazon ↗</a>
+          </div>
+          <p className="mt-4 text-sm text-gray-400">Kindle US$5.99 · Paperback US$16.99 · 326 pages</p>
           <p className="mt-8 font-serif text-xl leading-relaxed text-amber-200">Don’t break what’s waking. Don’t sell what’s singing.</p>
         </div>
       </section>

@@ -79,7 +79,7 @@ export default function SiteNav() {
                 {l.label}
               </a>
             ))}
-            <a href="https://ko-fi.com/khayali" target="_blank" rel="noopener noreferrer" className="text-pink-300 hover:text-pink-200 transition-colors">Support</a>
+            <a href="/support" className="text-pink-300 hover:text-pink-200 transition-colors">Support</a>
             <a
               href="https://sociable.systems"
               target="_blank"
@@ -168,7 +168,7 @@ export default function SiteNav() {
                 </a>
               ))}
 
-              <a href="https://ko-fi.com/khayali" target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)} className="mt-4 mx-2 px-4 py-3 rounded-lg text-base font-semibold text-pink-200 bg-pink-600/15 border border-pink-500/30 hover:bg-pink-600/25 transition-colors">Support Khayali on Ko-fi</a>
+              <a href="/support" onClick={() => setOpen(false)} className="mt-4 mx-2 px-4 py-3 rounded-lg text-base font-semibold text-pink-200 bg-pink-600/15 border border-pink-500/30 hover:bg-pink-600/25 transition-colors">Keep the lights on</a>
 
               <a
                 href="https://sociable.systems"

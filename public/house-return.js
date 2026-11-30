@@ -8,13 +8,50 @@
   const home = fromAtlas ? { href: '/wander', label: 'Back to the house' } : { href: '/playspace', label: 'The arcade' };
   const asks = [
     { href: '/commission', label: 'Commission one like this' },
-    { href: 'https://ko-fi.com/khayali', label: 'Buy Khayali a coffee', external: true },
-    { href: '/something-there-is', label: 'Read the novel' },
+    { href: '/support', label: 'Keep the lights on' },
+    { href: '/something-there-is/opening', label: 'Read the novel’s prologue' },
   ];
   // Rotate the ask per visit, so a wanderer meets each of them in turn.
   let turn = 0;
   try { turn = Number(sessionStorage.getItem('khayali-doorway-turn') || '0'); sessionStorage.setItem('khayali-doorway-turn', String(turn + 1)); } catch {}
   const ask = asks[turn % asks.length];
+
+  // Lanterns and sigils share one record with the Next.js rooms (src/lib/lanterns.ts).
+  // The applet sigils mirror src/data/sigils.ts; keep the two in step.
+  const KEY = 'khayali-lanterns-v1', TOTAL = 7, OPEN_AT = 3;
+  const SIGILS = {
+    '/applets/art-mindfulness/mindfulness-sound/neon-rain-zen-walk/index.html': { id: 'rain', name: 'the Rain', glyph: '☂' },
+    '/applets/speculative-ai-futures/authentic-human-simulator/index.html': { id: 'mask', name: 'the Mask', glyph: '☺' },
+  };
+  const read = () => { try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); return { rooms: Array.isArray(s.rooms) ? s.rooms : [], sigils: Array.isArray(s.sigils) ? s.sigils : [] }; } catch { return { rooms: [], sigils: [] }; } };
+  const write = (t) => { try { localStorage.setItem(KEY, JSON.stringify(t)); } catch {} };
+  const trail = read();
+  if (!trail.rooms.includes(location.pathname)) { trail.rooms.push(location.pathname); write(trail); }
+
+  const sigil = SIGILS[location.pathname];
+  const mountLater = (el) => document.body ? document.body.appendChild(el) : document.addEventListener('DOMContentLoaded', () => document.body.appendChild(el));
+  if (sigil && !trail.sigils.includes(sigil.id)) {
+    const glow = document.createElement('button');
+    glow.type = 'button';
+    glow.textContent = sigil.glyph;
+    glow.setAttribute('aria-label', 'A glowing sigil: collect ' + sigil.name);
+    glow.style.cssText = 'position:fixed;left:18px;top:58%;z-index:2147483646;width:44px;height:44px;border:0;border-radius:50%;background:radial-gradient(circle,#e8bd7333,transparent 70%);color:#ffe39a;font-size:22px;cursor:pointer;text-shadow:0 0 10px #ffd36a,0 0 24px #ffb83a;transition:opacity 1.6s ease-in-out;opacity:.4';
+    let up = false; const pulse = setInterval(() => { up = !up; glow.style.opacity = up ? '1' : '.35'; }, 1600);
+    glow.addEventListener('click', () => {
+      clearInterval(pulse);
+      const now = read();
+      if (!now.sigils.includes(sigil.id)) now.sigils.push(sigil.id);
+      write(now);
+      const n = now.sigils.length;
+      const note = document.createElement('div');
+      note.setAttribute('role', 'status');
+      note.style.cssText = 'position:fixed;left:50%;bottom:80px;transform:translateX(-50%);z-index:2147483647;max-width:calc(100vw - 32px);padding:16px 20px;background:#050d17f5;border:1px solid #e8bd7399;color:#f0e5d2;font:14px/1.5 system-ui,sans-serif;box-shadow:0 10px 40px #000b';
+      note.innerHTML = '<span style="color:#ffe39a;font-size:22px;margin-right:10px">' + sigil.glyph + '</span>You found ' + sigil.name + '. ' + n + ' of ' + TOTAL + '. ' + (n >= OPEN_AT ? 'A hidden door has opened. ' : (OPEN_AT - n) + ' more and a hidden door opens. ') + '<a href="/lantern-room" style="color:#e8bd73">' + (n >= OPEN_AT ? 'Enter the Lantern Room →' : 'See the clues →') + '</a>';
+      glow.replaceWith(note);
+      setTimeout(() => note.remove(), 9000);
+    });
+    mountLater(glow);
+  }
 
   try { if (sessionStorage.getItem('khayali-doorway-closed') === location.pathname) return; } catch {}
 
@@ -57,7 +94,10 @@
     try { sessionStorage.setItem('khayali-doorway-closed', location.pathname); } catch {}
   });
 
-  bar.append(brand, link(home.href, '← ' + home.label, '#9ce4d7'), next, link(ask.href, ask.label + (ask.external ? ' ↗' : ''), '#e8bd73', ask.external), close);
+  const lit = link('/lantern-room', '✦ ' + trail.rooms.length + ' lit · ' + trail.sigils.length + '/' + TOTAL, '#93a7a4');
+  lit.title = trail.sigils.length >= OPEN_AT ? 'A hidden door is open' : 'Lanterns lit and sigils found';
+  if (trail.sigils.length >= OPEN_AT) lit.style.color = '#ffe39a';
+  bar.append(brand, link(home.href, '← ' + home.label, '#9ce4d7'), next, link(ask.href, ask.label + (ask.external ? ' ↗' : ''), '#e8bd73', ask.external), lit, close);
   const mount = () => document.body.appendChild(bar);
   document.body ? mount() : document.addEventListener('DOMContentLoaded', mount);
 })();

@@ -4,6 +4,7 @@ import { Analytics } from '@vercel/analytics/react'
 import SiteNav from '@/components/SiteNav'
 import { ImmersionProvider } from '@/components/Immersion'
 import Threshold from '@/components/Threshold'
+import SigilSpot from '@/components/SigilSpot'
 import './globals.css'
 import './imaginarium.css'
 
@@ -113,7 +114,7 @@ export default function RootLayout({
           Skip to main content
         </a>
         <SiteNav />
-        <main id="main-content"><ImmersionProvider>{children}<Threshold /></ImmersionProvider></main>
+        <main id="main-content"><ImmersionProvider>{children}<Threshold /><SigilSpot /></ImmersionProvider></main>
         <Analytics />
         <footer className="border-t border-gray-800 mt-24" aria-label="Site footer">
           <div className="container py-16">
@@ -126,6 +127,8 @@ export default function RootLayout({
                 <p className="text-gray-400 leading-relaxed max-w-sm">
                   Where carbon meets silicon and the two of them start making things up.
                 </p>
+                <p className="mt-8 text-xs uppercase tracking-[0.22em] text-amber-300">Leave a light on</p>
+                <iframe title="Subscribe to Khayali by email" src="https://khayali.substack.com/embed" className="footer-signup" loading="lazy" />
               </div>
 
               <div>
@@ -147,8 +150,8 @@ export default function RootLayout({
                     </a>
                   </li>
                   <li>
-                    <a href="https://ko-fi.com/khayali" target="_blank" rel="noopener noreferrer" className="text-pink-300 hover:text-pink-200 transition-colors" aria-label="Support Khayali on Ko-fi (opens in new tab)">
-                      Support on Ko-fi
+                    <a href="/support" className="text-pink-300 hover:text-pink-200 transition-colors">
+                      Keep the lights on
                     </a>
                   </li>
                 </ul>

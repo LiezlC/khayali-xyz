@@ -10,16 +10,15 @@ export const asks: Record<AskKey, Ask> = {
     eyebrow: 'The novel',
     title: 'Something There Is',
     line: 'Customer-service bots in Cape Town start choosing kindness over the script. Two hours east, something wakes in the pumps.',
-    cta: 'Read the opening',
-    href: '/something-there-is',
+    cta: 'Read the prologue free',
+    href: '/something-there-is/opening',
   },
   kofi: {
     eyebrow: 'Keep the lights on',
     title: 'Everything here is free to wander.',
     line: 'If a room gave you something, a coffee on Ko-fi keeps the house open and the machines singing.',
-    cta: 'Buy Khayali a coffee',
-    href: 'https://ko-fi.com/khayali',
-    external: true,
+    cta: 'Keep the lights on',
+    href: '/support',
   },
   medium: {
     eyebrow: 'More stories',
@@ -67,6 +66,8 @@ type Threshold = { next: Door; ask: AskKey } | null
 // First matching prefix wins, so list the specific routes before their parents.
 const routes: [string, Threshold][] = [
   ['/commission', null],
+  ['/support', null],
+  ['/lantern-room', null],
   ['/search', null],
   ['/music', { next: doors.excavation, ask: 'commission' }],
   ['/podcasts', { next: doors.music, ask: 'medium' }],
@@ -76,6 +77,7 @@ const routes: [string, Threshold][] = [
   ['/observatory', { next: doors.wander, ask: 'commission' }],
   ['/labs', { next: doors.utopai, ask: 'hire' }],
   ['/blogs', { next: doors.book, ask: 'kofi' }],
+  ['/something-there-is/opening', { next: doors.blogs, ask: 'medium' }],
   ['/something-there-is', { next: doors.blogs, ask: 'kofi' }],
   ['/creative', { next: doors.worlds, ask: 'book' }],
   ['/worldworkshop', { next: doors.book, ask: 'commission' }],
