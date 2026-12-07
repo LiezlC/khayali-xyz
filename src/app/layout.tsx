@@ -125,7 +125,7 @@ export default function RootLayout({
               <div>
                 <p className="font-serif text-3xl lowercase text-[var(--cream-bright)] mb-3">khayali</p>
                 <p className="text-gray-400 leading-relaxed max-w-sm">
-                  Where carbon meets silicon and the two of them start making things up.
+                  Where carbon meets silicon and we start making things up.
                 </p>
                 <p className="mt-8 text-xs uppercase tracking-[0.22em] text-amber-300">Leave a light on</p>
                 <iframe title="Subscribe to Khayali by email" src="https://khayali.substack.com/embed" className="footer-signup" loading="lazy" />
