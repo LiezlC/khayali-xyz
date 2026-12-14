@@ -1,3 +1,7 @@
+# Private archive and video-production sources. The site ships its assets from public/.
+/_internal/
+/videos/
+
 /content/writings/
 /content/chats/
 /content/ai-village/
