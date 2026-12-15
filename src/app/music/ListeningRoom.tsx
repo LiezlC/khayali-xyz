@@ -151,6 +151,7 @@ export default function ListeningRoom({ latest }: { latest: Song[] }) {
                 {triangle} Play journey
               </button>
               <button onClick={() => show(hero)}>View tracklist</button>
+              <a href="#listen">Spotify ↓</a>
             </div>
           </div>
           <div className={s.deck}>
