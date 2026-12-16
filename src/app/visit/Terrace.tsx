@@ -172,15 +172,15 @@ export default function Terrace() {
         <header className="flex flex-wrap items-end justify-between gap-4 px-[5%] pb-4 pt-8">
           <div>
             <p className="text-xs uppercase tracking-[.2em] text-[#ff9ad8]">
-              ✦ Up top, a year later
+              ✦ Same place, a year later
             </p>
             <h2 className="mt-1 font-serif text-3xl text-white sm:text-5xl">
               The terrace
             </h2>
             <p className="mt-2 max-w-xl text-sm text-cyan-50/80 sm:text-base">
-              The next Christmas the new roof needed wetting, and the wedding
-              that did it ran for about a month. Pull up a cushion anywhere
-              along the railing.
+              By the next Christmas the roof had been flattened into a big
+              deck, and a new deck needs wetting. The wedding that did it ran
+              for about a month. Pull up a cushion anywhere along the railing.
             </p>
           </div>
           <div
