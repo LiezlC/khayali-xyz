@@ -336,6 +336,39 @@
   };
   speed = base();
 
+  // ---- Short presses hop low, long presses fly higher --------------------
+  // Every press starts the same hop. Let go quickly and the climb is cut short;
+  // keep holding (up to about a quarter of a second) and gravity eases off.
+  // A tap climbs about 40px, an ordinary click about 90 (as before), a long
+  // hold about 165. Heights don't depend on the speed setting.
+  var LIFT = 0.4, MAXHOLD = 14, CUT = -5.5;
+  var held = false, heldFor = 0;
+  window.liftFactor = function () { return held && heldFor < MAXHOLD ? LIFT : 1; };
+  function canHop() {
+    return !pausedFlight && !panelOpen && !(document.getElementById("kh-game-help") || {}).offsetHeight;
+  }
+  function press() {
+    if (!canHop()) return;
+    held = true;
+    heldFor = 0;
+  }
+  function release() {
+    if (!held) return;
+    held = false;
+    if (heldFor < MAXHOLD && velocityY < CUT) velocityY = CUT;
+  }
+  window.addEventListener("keydown", function (e) {
+    if (e.code === "Space" && !e.repeat && !(e.target.closest && e.target.closest("button,a,input,select"))) press();
+  });
+  window.addEventListener("keyup", function (e) { if (e.code === "Space") release(); });
+  container.addEventListener("pointerdown", function (e) { if (e.button === 0) press(); });
+  window.addEventListener("pointerup", release);
+  window.addEventListener("pointercancel", release);
+  window.addEventListener("blur", release);
+  // A long touch should flap, not open the phone's press-and-hold menu.
+  container.addEventListener("contextmenu", function (e) { if (held) e.preventDefault(); });
+  container.style.webkitTouchCallout = "none";
+
   // ---- After the migration: a slow wind-down --------------------------------
   var settle = null, SETTLE = 9 * STEPS;
   function beginSettle() {
@@ -397,6 +430,7 @@
   window.step = function () {
     if (panelOpen) return;
     clock++;
+    if (held) heldFor++;
     if (settle) speed = base() * (1 - 0.45 * Math.sin(Math.PI * (1 - settle.left / SETTLE)));
     var before = score, wasMigrating = !!migration;
     if (gameRunning) checkMisses();

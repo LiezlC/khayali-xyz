@@ -461,7 +461,8 @@
   window.step = function () {
     var base = baseSpeed();
     if (active("slow")) speed = base * 0.5;
-    gravity = active("light") ? G0 * 0.45 : G0;
+    // A held press lightens the climb (see keepsakes.js).
+    gravity = (active("light") ? G0 * 0.45 : G0) * (typeof window.liftFactor === "function" ? window.liftFactor() : 1);
     originalStep();
     afterStep();
   };
