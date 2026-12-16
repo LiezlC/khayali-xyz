@@ -131,6 +131,43 @@ export default function StarDuet() {
         <p className="mt-3 min-h-6 text-sm text-teal-200" role="status">
           {message || score.length + " / 32 notes"}
         </p>
+        <details className="my-3 text-sm text-amber-100">
+          <summary className="cursor-pointer">
+            Play with a machine guest
+          </summary>
+          <p className="my-3 break-all">
+            Your notes · <code>{score || "empty"}</code>
+          </p>
+          <a href="/the-net/guest.txt" className="text-teal-200 underline">
+            Give a model the score key
+          </a>
+          <form
+            className="my-3 flex flex-wrap gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const digits = String(
+                new FormData(e.currentTarget).get("notes"),
+              ).replace(/\s/g, "");
+              if (/^[0-7]{1,32}$/.test(digits)) edit(digits);
+              else say("Use 1 to 32 digits from 0 through 7.");
+            }}
+          >
+            <input
+              aria-label="Reply notes"
+              name="notes"
+              inputMode="numeric"
+              placeholder="Paste the digits"
+              className="min-w-0 rounded bg-white px-2 py-2 text-black"
+              required
+            />
+            <button className="rounded border border-amber-100/50 px-3 py-2">
+              Replace tune
+            </button>
+          </form>
+          <a href="/the-net" className="underline">
+            Hear The Net and pick up Codex’s tune
+          </a>
+        </details>
         {link && (
           <input
             readOnly

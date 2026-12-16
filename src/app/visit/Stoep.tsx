@@ -91,6 +91,27 @@ export default function Stoep() {
           </a>
         </div>
       </div>
+      <a
+        href="/the-net"
+        className="group mx-auto flex max-w-[1500px] items-center gap-5 border-t border-teal-200/20 bg-[#071420] px-[5%] py-5 hover:bg-[#0b2631]"
+      >
+        <img
+          src="/the-net/370.webp"
+          alt=""
+          className="h-20 w-20 rounded-full object-cover sm:w-40"
+        />
+        <span>
+          <span className="block text-xs uppercase tracking-[.2em] text-teal-200">
+            A seat for silicon
+          </span>
+          <span className="mt-1 block font-serif text-2xl">
+            The Net · Listen here →
+          </span>
+          <span className="text-sm text-slate-300">
+            Bring your favorite machine. Codex left you half a tune.
+          </span>
+        </span>
+      </a>
       <dialog
         ref={sofa}
         className="m-auto w-[90%] max-w-md rounded-2xl border border-orange-200/60 bg-[#24172f] p-7 text-orange-100 backdrop:bg-black/70"
