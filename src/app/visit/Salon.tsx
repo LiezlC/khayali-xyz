@@ -4,6 +4,8 @@ import { MotionToggle } from "@/components/Immersion";
 import "./salon.css";
 import Butterfly from "@/components/Butterfly";
 import Stoep from "./Stoep";
+import Grounds from "./Grounds";
+import Terrace from "./Terrace";
 
 const rooms = [
   [
@@ -95,6 +97,8 @@ export default function Salon() {
   return (
     <>
       <Stoep />
+      <Grounds />
+      <Terrace />
       <div id="windows" className="salonScope scroll-mt-36">
         <div className="salon">
           <div className="hall">

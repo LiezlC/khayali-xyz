@@ -1,0 +1,229 @@
+.grounds {
+  background: linear-gradient(#130e20, #1a1226 40%, #130e20);
+}
+.grounds-stage {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.grounds-scene {
+  min-width: 860px;
+}
+.grounds-scene svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  mask-image: linear-gradient(transparent, black 4%, black 94%, transparent);
+}
+
+/* Time of day: each layer fades in for its own phase */
+.grounds :is(.g-day, .g-night, .g-dawn) {
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+.grounds[data-phase="day"] .g-day,
+.grounds[data-phase="night"] .g-night,
+.grounds[data-phase="dawn"] .g-dawn {
+  opacity: 1;
+}
+.grounds .g-dapple {
+  mix-blend-mode: soft-light;
+}
+.grounds[data-phase="day"] .g-dapple {
+  opacity: 0.55;
+}
+
+.grounds .g-far {
+  fill: #5c7487;
+  transition: fill 1.4s ease;
+}
+.grounds .g-bay {
+  fill: #8cc3d6;
+  transition: fill 1.4s ease;
+}
+.grounds[data-phase="night"] .g-far { fill: #121633; }
+.grounds[data-phase="night"] .g-bay { fill: #0d1430; }
+.grounds[data-phase="dawn"] .g-far { fill: #6b5a86; }
+.grounds[data-phase="dawn"] .g-bay { fill: #d9a7a8; }
+.grounds .g-town {
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+.grounds[data-phase="night"] .g-town { opacity: 1; }
+.grounds[data-phase="dawn"] .g-town { opacity: 0.35; }
+
+.grounds .g-house { fill: #d8b77a; }
+.grounds .g-houseline { stroke: #b8965e; stroke-width: 4; fill: none; }
+.grounds .g-bank { fill: #3f6a36; }
+.grounds .g-bushes circle { fill: #4f7d3c; }
+.grounds .g-bushes circle:nth-child(3n) { fill: #6a9246; }
+.grounds .g-bushes circle:nth-child(4n) { fill: #355e33; }
+.grounds .g-roof { fill: #6d5a49; }
+.grounds .g-trunk { fill: #4a3627; }
+.grounds .g-canopy circle { fill: #2f5a32; }
+.grounds .g-canopy circle:nth-child(odd) { fill: #3d6d38; }
+.grounds .g-rope,
+.grounds .g-line {
+  stroke: #c9b48a;
+  stroke-width: 3;
+  fill: none;
+}
+.grounds .g-wire {
+  stroke: #1d1a18;
+  stroke-width: 2;
+  fill: none;
+}
+.grounds .g-tuft {
+  stroke: #5f8a3f;
+  stroke-width: 3;
+  fill: none;
+  stroke-linecap: round;
+}
+.grounds .g-ground { fill: #b8913f; }
+.grounds .g-pegs rect { fill: #e9e2d0; }
+.grounds .g-steam {
+  stroke: #ffffff;
+  stroke-width: 2;
+  fill: none;
+  opacity: 0.6;
+}
+
+/* Night and the morning wash */
+.grounds .g-shade {
+  fill: #070b26;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+  pointer-events: none;
+}
+.grounds[data-phase="night"] .g-shade { opacity: 0.62; }
+.grounds[data-phase="dawn"] .g-shade { opacity: 0.12; }
+.grounds .g-dawnwash {
+  fill: #ffb48a;
+  opacity: 0;
+  mix-blend-mode: soft-light;
+  transition: opacity 1.4s ease;
+  pointer-events: none;
+}
+.grounds[data-phase="dawn"] .g-dawnwash { opacity: 0.55; }
+
+.grounds .g-roomglow {
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+.grounds[data-phase="night"] .g-roomglow { opacity: 1; }
+.grounds .g-room { transition: filter 1.4s ease; }
+.grounds[data-phase="day"] .g-room { filter: brightness(0.9); }
+
+.grounds .g-lights { transition: opacity 1.4s ease; }
+.grounds[data-phase="day"] .g-halo,
+.grounds[data-phase="dawn"] .g-halo { opacity: 0; }
+.grounds[data-phase="day"] .g-bulb circle:last-child { fill: #8a7d63; }
+.grounds[data-phase="dawn"] .g-bulb circle:last-child { fill: #d8c38f; }
+
+/* Movement, paused whenever the visitor pauses motion */
+.grounds .g-swing {
+  transform-origin: 236px 232px;
+  animation: g-sway 6s ease-in-out infinite;
+}
+.grounds .g-hammock {
+  transform-origin: 1050px 128px;
+  animation: g-sway 9s ease-in-out infinite reverse;
+}
+@keyframes g-sway {
+  0%, 100% { transform: rotate(3deg); }
+  50% { transform: rotate(-3deg); }
+}
+.grounds .g-cloth {
+  transform-origin: 590px 318px;
+  animation: g-flutter 5s ease-in-out infinite;
+}
+.grounds .g-cloth-2 {
+  transform-origin: 830px 318px;
+  animation-duration: 6.5s;
+}
+@keyframes g-flutter {
+  0%, 100% { transform: skewX(0deg); }
+  50% { transform: skewX(-3deg); }
+}
+.grounds .g-dapple ellipse {
+  animation: g-drift 9s ease-in-out infinite alternate;
+}
+@keyframes g-drift {
+  from { transform: translate(-6px, 0); opacity: 0.6; }
+  to { transform: translate(8px, 3px); opacity: 1; }
+}
+.grounds[data-phase="night"] .g-bulb {
+  animation: g-twinkle 3.7s ease-in-out infinite;
+}
+@keyframes g-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+.grounds .g-laser { filter: drop-shadow(0 0 3px #6dff5a); }
+.grounds .g-laser-0 { animation: g-laser-a 14s linear infinite; }
+.grounds .g-laser-1 { animation: g-laser-b 11s linear infinite; }
+.grounds .g-laser-2 { animation: g-laser-c 17s linear infinite; }
+@keyframes g-laser-a {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(40px, -18px); }
+  50% { transform: translate(70px, 12px); }
+  75% { transform: translate(24px, 26px); }
+  100% { transform: translate(0, 0); }
+}
+@keyframes g-laser-b {
+  0% { transform: translate(0, 0); }
+  33% { transform: translate(-50px, 14px); }
+  66% { transform: translate(-20px, -24px); }
+  100% { transform: translate(0, 0); }
+}
+@keyframes g-laser-c {
+  0% { transform: translate(0, 0); }
+  50% { transform: translate(60px, -30px); }
+  100% { transform: translate(0, 0); }
+}
+.grounds .g-steam { animation: g-rise 3s ease-in-out infinite; }
+@keyframes g-rise {
+  0% { transform: translateY(4px); opacity: 0; }
+  40% { opacity: 0.6; }
+  100% { transform: translateY(-8px); opacity: 0; }
+}
+.grounds .g-dog { transform-box: fill-box; transform-origin: center bottom; animation: g-breathe 4.5s ease-in-out infinite; }
+@keyframes g-breathe {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(1.06); }
+}
+.grounds .g-fly { transition: transform 0.4s ease; }
+.grounds[data-watching="true"] .g-fly {
+  transform: translate(-4px, -6px);
+}
+
+/* The fly button sits right on the drawn fly */
+.grounds-fly {
+  width: 38px;
+  height: 38px;
+  border: 1px dashed transparent;
+  background: transparent;
+  cursor: zoom-in;
+}
+.grounds-fly:hover,
+.grounds-fly:focus-visible,
+.grounds-fly[aria-pressed="true"] {
+  border-color: #bff3ea;
+  box-shadow: 0 0 18px #7fe0d266;
+}
+.grounds-fly[aria-pressed="true"] { cursor: zoom-out; }
+
+/* Watching from the wall: the scene settles back and the notes appear */
+.grounds-scene svg { transition: filter 0.8s ease; }
+.grounds[data-watching="true"] .grounds-scene svg {
+  filter: saturate(0.75) brightness(0.85);
+}
+.grounds[data-watching="true"] .grounds-pin { opacity: 0.35; }
+.grounds-note {
+  background: #0d0a18d9;
+  border: 1px solid #7fe0d266;
+  color: #f4ead8;
+  box-shadow: 0 6px 24px #0008;
+}
+@media (prefers-reduced-motion: reduce) {
+  .grounds * { animation: none !important; transition: none !important; }
+}
