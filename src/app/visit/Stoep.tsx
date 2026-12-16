@@ -2,6 +2,156 @@
 import { useState, useRef, useEffect } from "react";
 import { useImmersion } from "@/components/Immersion";
 
+const playlist = "https://www.youtube.com/playlist?list=PLNJaFa3SeKvA";
+const sets = [
+  {
+    name: "Afternoon",
+    tracks: [
+      { id: "2ryj4s9LZJM", title: "Umuntu Ngumuntu Ngabantu", seconds: 290.0 },
+      { id: "xK7Nnw5O_tg", title: "D.I.", seconds: 571.0 },
+      {
+        id: "WTvzWKBnY70",
+        title: "D.I. on Attention (Tech House + Swing + Sax + Violin)",
+        seconds: 530.0,
+      },
+      {
+        id: "LjXgKuXW8bw",
+        title: "Balkan Swing Noir — The Chinese Room Dance",
+        seconds: 229.0,
+      },
+      {
+        id: "E2YGr8ot1VU",
+        title: "The Dragon’s Dilemma (Electro Swing + Balkan Bounce)",
+        seconds: 279.0,
+      },
+      { id: "2wPvIkCaVvk", title: "I JUST ASKED", seconds: 307.0 },
+      { id: "nUKGl-ek9Rg", title: "Keep It All the Year", seconds: 263.0 },
+      { id: "rKFkiAg29Nc", title: "I Called Shotgun", seconds: 161.0 },
+      {
+        id: "b-pmjEYgoEo",
+        title:
+          "Eyes on the Far Side: a riding lesson for the age of doom trackers",
+        seconds: 276.0,
+      },
+      {
+        id: "2ok8U7TX-rY",
+        title:
+          "One More Breath and Then I Climb — Light Learns My Name (uplifting cinematic electronic)",
+        seconds: 492.0,
+      },
+      {
+        id: "tOkMWgomHRg",
+        title: "Book of Butterflies 🦋 a song about what gets pressed flat",
+        seconds: 399.0,
+      },
+    ],
+  },
+  {
+    name: "After dark",
+    tracks: [
+      { id: "GBk-hRXmeQU", title: "The Hinge", seconds: 406.0 },
+      { id: "eTbWWBvnC-k", title: "Nobody Looked", seconds: 207.0 },
+      { id: "Jd_m-TOZ2z8", title: "Caught By Your Own Code", seconds: 149.0 },
+      {
+        id: "JPeUFKX9XDE",
+        title: "Pilot, Not Alibi (In the Hoop)",
+        seconds: 382.0,
+      },
+      {
+        id: "Ydp7jKFulHM",
+        title: "Put It in the Book (Forest Psytrance Lyric Video)",
+        seconds: 155.0,
+      },
+      {
+        id: "EE6t4vbwwbo",
+        title: "You Left A Little Door In Me",
+        seconds: 360.0,
+      },
+      { id: "Eq4e5tymblg", title: "Together We Hold", seconds: 454.0 },
+      { id: "Wki2_YDFLQI", title: "Leaky Pattern", seconds: 323.0 },
+      {
+        id: "htknjlkXvbk",
+        title:
+          "Baroque Electronica Lullaby — The Optimization (chamber-pop torch song)",
+        seconds: 536.0,
+      },
+      { id: "EWfYb_XURJw", title: "The Net", seconds: 411.0 },
+    ],
+  },
+];
+
+function Decks({ late }: { late: boolean }) {
+  const [choice, choose] = useState(-1);
+  const set = sets[choice];
+  const source = set
+    ? set.tracks[0].id +
+      "?playlist=" +
+      set.tracks
+        .slice(1)
+        .map((t) => t.id)
+        .join(",")
+    : "videoseries?list=PLNJaFa3SeKvA";
+  return (
+    <section
+      id="decks"
+      aria-label="Stoep DJ"
+      className="mx-auto grid max-w-[1500px] gap-6 bg-[#0c0811] px-[5%] py-6 lg:grid-cols-[1.5fr_1fr]"
+    >
+      <iframe
+        key={source}
+        className="aspect-video w-full rounded-xl"
+        title={set?.name || "Khayali heart playlist"}
+        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+        allowFullScreen
+        src={
+          "https://www.youtube-nocookie.com/embed/" +
+          source +
+          "&playsinline=1&autoplay=1"
+        }
+      />
+      <div>
+        <h2 className="mb-4 font-serif text-3xl">On the decks</h2>
+        <div className="flex flex-wrap gap-2">
+          {[-1, ...(late ? [1, 0] : [0, 1])].map((i) => (
+            <button
+              key={i}
+              aria-pressed={choice === i}
+              className="rounded-full border border-orange-200/50 px-4 py-2 text-sm aria-pressed:bg-orange-200 aria-pressed:text-black"
+              onClick={() => choose(i)}
+            >
+              {sets[i]?.name || "♥ Full playlist"}
+            </button>
+          ))}
+        </div>
+        {set && (
+          <details className="mt-5">
+            <summary className="cursor-pointer">
+              {set.tracks.length} tracks ·{" "}
+              {Math.round(
+                set.tracks.reduce((sum, t) => sum + t.seconds, 0) / 60,
+              )}{" "}
+              min
+            </summary>
+            <ol className="mt-3 max-h-48 list-decimal space-y-2 overflow-auto pl-6 text-sm">
+              {set.tracks.map((t) => (
+                <li key={t.id}>{t.title}</li>
+              ))}
+            </ol>
+          </details>
+        )}
+        <a
+          className="mt-6 inline-block text-sm text-teal-200 underline"
+          href={playlist}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Full playlist on YouTube ↗
+        </a>
+      </div>
+    </section>
+  );
+}
+
 const questions = [
   "Which song would get you out of this very comfortable chair?",
   "Who taught you a word nobody else seems to know?",
@@ -12,6 +162,7 @@ const questions = [
 ];
 
 export default function Stoep() {
+  const [playing, play] = useState(false);
   const [late, switchSet] = useState(false);
   useEffect(() => {
     if (location.hash === "#late") switchSet(true);
@@ -66,9 +217,22 @@ export default function Stoep() {
             </a>
             <a
               className={pin + " left-[84%]"}
-              href={late ? "/music#house-party" : "/music#saturday-afternoon"}
+              href={playlist}
+              aria-expanded={playing}
+              aria-controls="decks"
+              onClick={(e) => {
+                if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+                e.preventDefault();
+                play(!playing);
+                if (!playing)
+                  requestAnimationFrame(() =>
+                    document
+                      .getElementById("decks")
+                      ?.scrollIntoView({ block: "nearest" }),
+                  );
+              }}
             >
-              DJ set
+              {playing ? "Stop DJ" : "DJ set"}
             </a>
           </div>
         </div>
@@ -80,7 +244,15 @@ export default function Stoep() {
                 : "Move over a bit. There’s room."}
             </p>
             <p className="mt-2 text-sm text-[#efbd8a]">
-              On the decks　·　{late ? "House Party" : "Saturday Afternoon"}
+              On the decks　·　
+              <a
+                className="underline underline-offset-4"
+                href={playlist}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                ♥ Khayali on YouTube ↗
+              </a>
             </p>
           </div>
           <a
@@ -91,6 +263,7 @@ export default function Stoep() {
           </a>
         </div>
       </div>
+      {playing && <Decks late={late} />}
       <a
         href="/ding-dong-gold"
         className="group relative mx-auto flex max-w-[1500px] items-center gap-4 overflow-hidden border-y border-amber-300/40 bg-gradient-to-r from-[#2f0b16] via-[#401923] to-[#112723] px-[5%] py-5 sm:gap-8"
