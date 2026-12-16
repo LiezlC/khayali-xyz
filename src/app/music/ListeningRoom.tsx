@@ -67,6 +67,14 @@ export default function ListeningRoom({ latest }: { latest: Song[] }) {
   useEffect(() => {
     function route() {
       const key = location.hash.slice(1);
+      if (key === "house-party" || key === "saturday-afternoon") {
+        const party = sets.find(j => hash(j.title) === key);
+        if (party) {
+          setTab(party.group);
+          show(party);
+          return;
+        }
+      }
       if (key === "something-there-is") {
         setTab("Stories");
         show(sets.find(j=>j.id==="PLP8Mh_hQ5ZTI"));
@@ -383,6 +391,7 @@ export default function ListeningRoom({ latest }: { latest: Song[] }) {
               Open on YouTube <ExternalLink size={15} />
             </a>
           </div>
+          {journey && ["House Party","Saturday Afternoon"].includes(journey.title) && <a href={journey.title==="House Party"?"/visit#late":"/visit"}>← Back to the stoep</a>}
           {journey?.id==="PLP8Mh_hQ5ZTI" && <a href="/something-there-is">← Back to Lania’s flat</a>}
           {journey && phases(journey)}
           {related.length > 0 && (
