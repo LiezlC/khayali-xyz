@@ -299,7 +299,7 @@
     playSound("collect");
     updateFlight();
     if (score % 100 === 0) beginMigration();
-    speed = 3 + level * 0.12;
+    speed = baseSpeed();
   }
 
   function burst(x, y, color, count) {
@@ -375,7 +375,7 @@
     switch (it.kind) {
       case 0: {
         // Half speed for five seconds while the next five digits of pi play.
-        timed("slow", 5, function () {}, function () { speed = 3 + level * 0.12; });
+        timed("slow", 5, function () {}, function () { speed = baseSpeed(); });
         var tune = [];
         for (var i = 0; i < 5; i++) tune.push(digit());
         for (var j = 0; j < tune.length; j++) ring(tune[j], 0.45 + j * 0.34, 0.55);
@@ -459,7 +459,7 @@
   var frame = 0;
   var originalStep = window.step;
   window.step = function () {
-    var base = 3 + level * 0.12;
+    var base = baseSpeed();
     if (active("slow")) speed = base * 0.5;
     gravity = active("light") ? G0 * 0.45 : G0;
     originalStep();

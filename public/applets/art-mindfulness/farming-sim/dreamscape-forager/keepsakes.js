@@ -27,7 +27,7 @@
   var clock = 0; // game steps that have run
 
   function quiet() { return document.body.classList.contains("quiet"); }
-  function base() { return 3 + level * 0.12; }
+  function base() { return baseSpeed(); }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
   // Play a frequency if sound is on and the game is running.
@@ -313,11 +313,35 @@
     nextVisitorAt = clock + (60 + Math.random() * 80) * STEPS;
   }
 
+  // ---- Pace -----------------------------------------------------------------
+  // The usual pace is the game as it was. "Slow, then faster" starts at the
+  // slow pace and gains a little after every hundred drops.
+  var PACES = { usual: 1, slow: 0.65, brisk: 1.3, fast: 1.6 };
+  var PACE_KEY = "kh-forager-pace-v1";
+  var paceSel = document.getElementById("pace");
+  try {
+    var savedPace = localStorage.getItem(PACE_KEY);
+    if (paceSel && (PACES[savedPace] || savedPace === "rising")) paceSel.value = savedPace;
+  } catch (e) {}
+  window.paceFactor = function () {
+    var v = paceSel ? paceSel.value : "usual";
+    if (v === "rising") return Math.min(1.9, 0.65 + 0.15 * Math.floor(score / 100));
+    return PACES[v] || 1;
+  };
+  function applyPace() { if (!settle && !api.active("slow")) speed = base(); }
+  if (paceSel) paceSel.onchange = function () {
+    try { localStorage.setItem(PACE_KEY, paceSel.value); } catch (e) {}
+    applyPace();
+    paceSel.blur();
+  };
+  speed = base();
+
   // ---- After the migration: a slow wind-down --------------------------------
   var settle = null, SETTLE = 9 * STEPS;
   function beginSettle() {
     settle = { left: SETTLE };
-    announce("Round " + Math.round(score / 100) + " · the wings settle");
+    var rising = paceSel && paceSel.value === "rising" && window.paceFactor() < 1.9;
+    announce("Round " + Math.round(score / 100) + " · the wings settle" + (rising ? " · a little faster now" : ""));
     var fall = [7, 5, 4, 2, 0];
     for (var i = 0; i < fall.length; i++) api.ring(fall[i], 0.4 + i * 0.6, 0.42);
     drifting = true; driftSoft = false; driftTick = clock;
