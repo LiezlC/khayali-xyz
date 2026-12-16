@@ -193,27 +193,6 @@
 
         /* --- Gameplay Elements --- */
 
-        /* Spirit Orbs */
-        .orb {
-            position: absolute;
-            width: 20px;
-            height: 20px;
-            background: radial-gradient(circle, #fff, var(--orb-color));
-            border-radius: 50%;
-            box-shadow: 0 0 15px var(--orb-color);
-            cursor: pointer;
-            z-index: 20;
-            animation: float 4s ease-in-out infinite;
-            opacity: 0; /* Hidden initially */
-            transition: transform 0.2s, opacity 1s;
-        }
-
-        .orb:hover {
-            transform: scale(1.5);
-            background: radial-gradient(circle, #fff, #ff00aa);
-            box-shadow: 0 0 20px #ff00aa;
-        }
-
         /* UI Overlay */
         .ui-layer {
             position: absolute;
@@ -250,25 +229,6 @@
             height: 100%;
             background: linear-gradient(90deg, var(--orb-color), #fff);
             transition: width 0.3s ease;
-        }
-
-        .message-overlay {
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.8);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 200;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 1s;
-        }
-
-        .message-overlay.visible {
-            opacity: 1;
-            pointer-events: all;
         }
 
         .message-text {
@@ -321,23 +281,26 @@
         }
 
     </style>
+<link rel="stylesheet" href="path.css">
 </head>
 <body>
 
     <!-- UI -->
     <div class="ui-layer">
         <h1>The Whispering Gate</h1>
-        <div class="status">Collect Spirit Orbs to break the seal.</div>
+        <div class="status" role="status">Collect Spirit Orbs to break the seal.</div>
         <div class="progress-bar-container">
             <div class="progress-bar" id="progress"></div>
         </div>
     </div>
 
-    <!-- Victory Screen -->
-    <div class="message-overlay" id="victoryScreen">
-        <div class="message-text">The Ancient Path is Open</div>
-        <button onclick="resetGame()">Seal the Door</button>
-    </div>
+    <button id="sound" aria-pressed="true">Sound on</button>
+    <button id="again" hidden>Seal the Door</button>
+    <dialog id="victoryScreen" aria-labelledby="threshold">
+        <div class="message-text" id="threshold"></div>
+        <button id="explore">Explore the Path</button>
+        <button id="seal">Seal the Door</button>
+    </dialog>
 
     <!-- Background Elements -->
     <div class="moon"></div>
@@ -382,128 +345,10 @@
     </svg>
 
     <!-- Container for Orbs -->
+    <div id="sunrise" aria-hidden="true"></div>
     <div id="orbContainer"></div>
 
-    <script>
-        const totalOrbs = 10;
-        let collectedOrbs = 0;
-        const door = document.getElementById('mainDoor');
-        const progressBar = document.getElementById('progress');
-        const victoryScreen = document.getElementById('victoryScreen');
-        const orbContainer = document.getElementById('orbContainer');
-
-        function initGame() {
-            collectedOrbs = 0;
-            updateProgress();
-            door.classList.remove('open');
-            victoryScreen.classList.remove('visible');
-            orbContainer.innerHTML = '';
-            
-            // Spawn Orbs
-            for(let i=0; i<totalOrbs; i++) {
-                spawnOrb(i);
-            }
-        }
-
-        function spawnOrb(index) {
-            const orb = document.createElement('div');
-            orb.classList.add('orb');
-            
-            // Random Position (avoiding the door area roughly)
-            // Door is approx right 15%, bottom 25%.
-            let x, y;
-            let safe = false;
-            while(!safe) {
-                x = Math.random() * 90 + 5; // 5% to 95% vw
-                y = Math.random() * 80 + 10; // 10% to 90% vh
-                
-                // Simple exclusion zone for the door
-                if (x > 70 && y > 60) {
-                    safe = false;
-                } else {
-                    safe = true;
-                }
-            }
-
-            orb.style.left = x + '%';
-            orb.style.top = y + '%';
-            
-            // Random delay for appearance
-            orb.style.animationDelay = (Math.random() * 2) + 's';
-            
-            // Fade in delay
-            setTimeout(() => {
-                orb.style.opacity = 0.8;
-            }, index * 200 + 500);
-
-            orb.onclick = (e) => {
-                collectOrb(e.target);
-            };
-
-            orbContainer.appendChild(orb);
-        }
-
-        function collectOrb(element) {
-            // Visual feedback
-            element.style.transform = 'scale(3)';
-            element.style.opacity = '0';
-            element.style.pointerEvents = 'none';
-            
-            collectedOrbs++;
-            updateProgress();
-
-            // Sound effect simulation (visual flash)
-            document.body.style.boxShadow = `inset 0 0 50px rgba(255, 255, 255, 0.1)`;
-            setTimeout(() => {
-                document.body.style.boxShadow = 'none';
-            }, 100);
-
-            if (collectedOrbs === totalOrbs) {
-                setTimeout(openDoor, 500);
-            }
-        }
-
-        function updateProgress() {
-            const pct = (collectedOrbs / totalOrbs) * 100;
-            progressBar.style.width = pct + '%';
-        }
-
-        function tryOpenDoor() {
-            if (collectedOrbs < totalOrbs) {
-                // Shake animation for locked door
-                door.style.transform = 'translateX(5px)';
-                setTimeout(() => door.style.transform = 'translateX(-5px)', 100);
-                setTimeout(() => door.style.transform = 'translateX(5px)', 200);
-                setTimeout(() => door.style.transform = 'translateX(0)', 300);
-                
-                // Show hint
-                const status = document.querySelector('.status');
-                const originalText = status.innerText;
-                status.innerText = "The seal is still active. Find more Orbs.";
-                status.style.color = "#ffaa00";
-                setTimeout(() => {
-                    status.innerText = originalText;
-                    status.style.color = "#ccc";
-                }, 2000);
-            }
-        }
-
-        function openDoor() {
-            door.classList.add('open');
-            // Play victory sequence
-            setTimeout(() => {
-                victoryScreen.classList.add('visible');
-            }, 1500);
-        }
-
-        function resetGame() {
-            initGame();
-        }
-
-        // Start
-        initGame();
-
-    </script>
+    <script src="path.js"></script>
 <script src="/applets/wing-adapter.js" defer></script>
 <script src="/house-return.js" defer></script>
 </body>
