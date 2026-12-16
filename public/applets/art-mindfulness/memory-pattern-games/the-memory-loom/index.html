@@ -281,7 +281,24 @@
             z-index: 20;
         }
 
+    #journal{position:absolute;top:92px;left:50%;transform:translateX(-50%);width:min(90vw,380px);z-index:25;background:#0b1324ef;border:1px solid #f3c57e;color:#ffe2ac;padding:12px;border-radius:18px;font:16px Georgia;cursor:pointer}
+#book{background:#101827;color:#fff2d4;border:1px solid #ecba76;border-radius:18px;margin:auto;width:min(88vw,520px);box-sizing:border-box;padding:24px;font:19px/1.55 Georgia;max-height:85dvh}
+#book::backdrop{background:#050819df}
+#book button{color:inherit;background:#243147;border:0;padding:12px;border-radius:12px;cursor:pointer}
+#book p{margin:14px 0}
+body:has(#book[open]) .thought-bubble{animation-play-state:paused}
+.thought-bubble{animation-iteration-count:1;touch-action:manipulation}
+@media(max-width:950px){
+#app{grid-template-columns:1fr;grid-template-rows:75px 1fr 160px}
+#main-stage{grid-column:1}
+#operator-panel,#clock-panel,#controls-panel h3,#controls-panel>div{display:none}
+#controls-panel{grid-column:1;grid-row:3;padding:8px;flex-direction:row;gap:5px;align-items:flex-start}
+.control-btn{padding:8px 3px;width:33%;font-size:11px;min-height:60px}
+header{padding:0 10px}.stat-label{font-size:10px}
+#journal{top:80px}
+}
     </style>
+<script src="/applets/room-sound.js"></script>
 </head>
 <body>
 
@@ -377,17 +394,52 @@
         </div>
     </div>
 
-    <div id="message-area">SYSTEM STABLE</div>
+    <button id="journal" onclick="readStory()">Catch a memory to begin a story</button>
+<dialog id="book"><button onclick="this.closest('dialog').close()">Back to the loom</button>
+<button aria-pressed="true" onclick="roomSound.toggle(this)">Sound on</button>
+<h2>The spare key</h2><div id="pages"></div></dialog>
+<div id="message-area">SYSTEM STABLE</div>
 </div>
 
 <script>
     // Game State
-    let score = 0;
+    const fragments=[
+    'The dog brought me a brass key. The locksmith recognized his own work and asked how I liked the house.',
+    'I gave him my address. He shook his head. “The other one. You commissioned it next Thursday.”',
+    'On Thursday the dog led me to an empty stand above the bay. Somebody was playing the piano under the sand.',
+    'I brushed the sand off middle C. A little brass plate beside it bore the words INSERT SPARE HERE.',
+    'I turned the key. The mountain opened onto a kitchen full of people I remembered from dreams.',
+    'The dog went straight to his bowl. Under the table, a younger version of me was teaching the piano to dig.'
+];
+const book=document.getElementById('book');
+const journal=document.getElementById('journal');
+let woven=0, unlocked=0;
+function readStory(){
+    document.getElementById('pages').replaceChildren();
+    for(const text of unlocked ? fragments.slice(0,unlocked) : ['Catch a floating thought. The brighter symbols weave the story. The hazards buy you time.']){
+        const page=document.createElement('p');
+        page.textContent=text;
+        document.getElementById('pages').append(page);
+    }
+    book.showModal();
+}
+function weave(){
+    woven++;
+    const note=[293.66,369.99,440,493.88,587.33,739.99][(woven-1)%6];
+    roomSound.play(note,.12,1.6);
+    if(woven%3===1 && unlocked<fragments.length){
+        unlocked++;
+        journal.textContent='Read “The spare key” · '+unlocked+' / '+fragments.length;
+        roomSound.play(note*1.5,.08,1.8,.4,.17);
+        roomSound.play(note*2,.06,2,-.4,.38);
+    }
+}
+let score = 0;
     let entropy = 0;
     let level = 1;
     let gameActive = true;
     let spawnRate = 2000;
-    let entropyRate = 0.2; // per tick
+    let entropyRate = 0.042; // per tick
     
     // Cooldowns
     let cooldowns = {
@@ -410,11 +462,15 @@
     const chaosSymbols = ['🔥', '🦠', '💣', '🕸️'];
 
     // Main Loop
-    function gameLoop() {
+    let previousFrame=0;
+function gameLoop(frameTime) {
+    const ticks=Math.min(3,(frameTime-previousFrame)*.06);
+    previousFrame=frameTime;
+    if(book.open){requestAnimationFrame(gameLoop);return;}
         if (!gameActive) return;
 
         // Increase Entropy
-        entropy += entropyRate * level;
+        entropy += entropyRate * level * ticks;
         if (entropy > 100) {
             entropy = 100;
             gameOver();
@@ -429,7 +485,7 @@
         // Cooldown Management
         for (let key in cooldowns) {
             if (cooldowns[key] > 0) {
-                cooldowns[key] -= 1;
+                cooldowns[key] = Math.max(0,cooldowns[key]-ticks);
                 document.getElementById(`bar-${key}`).style.width = `${(cooldowns[key] / 100) * 100}%`;
                 document.getElementById(`btn-${key}`).disabled = true;
             } else {
@@ -443,6 +499,7 @@
 
     // Spawner
     function spawnThought() {
+    if(book.open){setTimeout(spawnThought,400);return;}
         if (!gameActive) return;
 
         const el = document.createElement('div');
@@ -453,21 +510,24 @@
         el.textContent = isChaos ? chaosSymbols[Math.floor(Math.random() * chaosSymbols.length)] : symbols[Math.floor(Math.random() * symbols.length)];
         
         // Random Position
-        el.style.left = Math.random() * 80 + 10 + '%';
+        el.style.left = Math.random() * 74 + 10 + '%';
         
         // Random Speed
         const duration = 5 + Math.random() * 5;
         el.style.animationDuration = `${duration}s`;
 
         // Click Handler
-        el.addEventListener('mousedown', () => {
+        el.addEventListener('pointerdown', () => {
+            roomSound.wake();
             if (isChaos) {
                 // Chaos item: hurts if clicked? No, let's say you have to diffuse them.
                 // Actually, let's make chaos items reduce entropy but give no points.
                 entropy = Math.max(0, entropy - 5);
+                roomSound.play(146.83,.13,.8);
                 showMessage("CHAOS DIFFUSED", "#ff006e");
             } else {
                 // Good item
+                weave();
                 score += 10 * level;
                 scoreEl.textContent = score;
                 checkLevelUp();
@@ -608,7 +668,7 @@
         modal.innerHTML = `
             <h1 style="color: var(--accent-pink)">CRITICAL FAILURE</h1>
             <p>Entropy consumed the system.</p>
-            <p>Memories Woven: ${score}</p>
+            <p>Memories Woven: ${score}</p><button onclick="readStory()">Read your story</button>
             <button onclick="location.reload()" style="padding: 10px 20px; background: var(--accent-blue); border: none; cursor: pointer; font-weight: bold; margin-top: 20px;">REBOOT SYSTEM</button>
         `;
         document.body.appendChild(modal);

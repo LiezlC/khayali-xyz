@@ -137,7 +137,7 @@
         .svg-hand {
             position: absolute;
             /* Anchor the hand so it reaches inwards */
-            left: 80px; /* Offset from center */
+            left: 54px; /* Offset from center */
             top: -30px; /* Center vertically on the axis */
             width: 300px;
             height: 60px;
@@ -271,6 +271,11 @@
             100% { transform: translateY(-100px) scale(0); opacity: 0; }
         }
 
+    #ui-layer{bottom:76px;width:min(90vw,420px);box-sizing:border-box;padding:12px;gap:8px}
+        .controls{flex-wrap:wrap;justify-content:center;gap:6px}
+        .controls button{padding:10px 12px}
+        .hand-wrapper.singing{filter:brightness(1.55) drop-shadow(0 0 12px gold);z-index:50}
+        @media(max-height:510px){#ui-layer{bottom:4px}#ui-layer p,#ui-layer h1,.progress-container{display:none}}
     </style>
 </head>
 <body>
@@ -292,11 +297,12 @@
 
         <div id="ui-layer">
             <h1>Unity Mandala</h1>
-            <p>Click around the circle to contribute hands.<br>Build the community.</p>
+            <p>Each hand adds a note. Tap around the circle.<br>Play them back in the order they arrived.</p>
             <div class="progress-container">
                 <div class="progress-bar" id="progress"></div>
             </div>
             <div class="controls">
+                <button id="replay" onclick="replay()">Play circle</button>
                 <button onclick="autoPopulate()">Auto-Join</button>
                 <button class="secondary" onclick="resetCanvas()">Clear</button>
             </div>
@@ -322,10 +328,10 @@
         function createHandSVG(skinColor, sleeveColor) {
             // Abstract arm/hand shape
             // Using SVG path to create a tapered limb look
-            const width = 200 + Math.random() * 150; // Random length
+            const width = Math.min(350, Math.min(innerWidth,innerHeight)*.39) * (.8 + Math.random()*.2); // Random length
             
             return `
-                <svg viewBox="0 0 400 100" preserveAspectRatio="none" style="width: ${width}px; height: 100%;">
+                <svg viewBox="0 0 400 100" preserveAspectRatio="none" style="width: ${width}px; height: 100%; transform:scaleX(-1)">
                     <defs>
                         <linearGradient id="grad-${handCount}" x1="0%" y1="0%" x2="100%" y2="0%">
                             <stop offset="0%" style="stop-color:${sleeveColor};stop-opacity:1" />
@@ -349,7 +355,7 @@
             `;
         }
 
-        function addHand(angle) {
+        function addHand(angle, silent=false) {
             if (handCount >= maxHands) return;
 
             const wrapper = document.createElement('div');
@@ -375,7 +381,9 @@
             handCount++;
             updateProgress();
             createParticles();
-            playSound();
+            const note = Math.floor((((angle%360)+360)%360)/45);
+            melody.push({note,wrapper});
+            if(!silent) playSound(note);
         }
 
         function updateProgress() {
@@ -395,7 +403,7 @@
             const dx = x - cx;
             let theta = Math.atan2(dy, dx); // range (-PI, PI]
             theta *= 180 / Math.PI; // rads to degs, range (-180, 180]
-            return theta - 180; // Adjust so hands point inward
+            return theta; // Adjust so hands point inward
         }
 
         clickSurface.addEventListener('mousedown', (e) => {
@@ -413,21 +421,26 @@
 
         function autoPopulate() {
             if (handCount >= maxHands) return;
+            clearInterval(filling);
+            audioCtx.resume();
             let i = 0;
-            const interval = setInterval(() => {
+            filling = setInterval(() => {
                 if (handCount >= maxHands) {
-                    clearInterval(interval);
+                    clearInterval(filling);
                     return;
                 }
                 // Random angle
                 const angle = Math.random() * 360;
                 addHand(angle);
                 i++;
-                if (i > 10) clearInterval(interval); // Add 10 at a time
+                if (i > 10) clearInterval(filling); // Add 10 at a time
             }, 100);
         }
 
         function resetCanvas() {
+            clearInterval(filling);
+            stopMusic();
+            melody.length=0;
             handsLayer.innerHTML = '';
             handCount = 0;
             updateProgress();
@@ -468,7 +481,30 @@
         const AudioContext = window.AudioContext || window.webkitAudioContext;
         const audioCtx = new AudioContext();
 
-        function playSound() {
+        const melody=[];
+        let playing=null, filling=null;
+        const playButton=document.getElementById('replay');
+        function stopMusic(){
+            clearInterval(playing);playing=null;
+            playButton.textContent='Play circle';
+            melody.forEach(({wrapper})=>wrapper.classList.remove('singing'));
+        }
+        function replay(){
+            if(playing!==null){stopMusic();return}
+            if(!melody.length)return;
+            playButton.textContent='Stop';
+            let beat=0;
+            function tick(){
+                melody.forEach(({wrapper})=>wrapper.classList.remove('singing'));
+                const {note,wrapper}=melody[beat++%melody.length];
+                wrapper.classList.add('singing');
+                playSound(note);
+            }
+            tick();
+            playing=setInterval(tick,390);
+        }
+        document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMusic()});
+        function playSound(note) {
             if (audioCtx.state === 'suspended') {
                 audioCtx.resume();
             }
@@ -476,9 +512,9 @@
             const gainNode = audioCtx.createGain();
 
             oscillator.type = 'sine';
-            // Random pentatonic note
-            const notes = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25]; 
-            oscillator.frequency.setValueAtTime(notes[Math.floor(Math.random() * notes.length)], audioCtx.currentTime);
+            // Each eighth of the ring has a pitch.
+            const notes = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.26];
+            oscillator.frequency.setValueAtTime(notes[note], audioCtx.currentTime);
 
             gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
             gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1);
@@ -490,13 +526,7 @@
             oscillator.stop(audioCtx.currentTime + 1);
         }
 
-        // Initial animation
-        setTimeout(() => {
-            addHand(0);
-            addHand(120);
-            addHand(240);
-        }, 500);
-
+        [0,120,240].forEach(angle=>addHand(angle,true));
     </script>
 <script src="/applets/wing-adapter.js" defer></script>
 <script src="/house-return.js" defer></script>

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useImmersion } from './Immersion'
+import SalonLink from './SalonLink'
 import { Menu, X, Pause, Play } from 'lucide-react'
 
 /**
@@ -113,8 +114,8 @@ export default function SiteNav() {
       </nav>
 
       <nav className="h-12 border-t border-gray-800 bg-teal-950/20" aria-label="Books and writing">
-        <div className="container mx-auto flex h-full items-center gap-3 sm:gap-6 px-3 text-xs sm:text-sm">
-          <a href="/visit" className="whitespace-nowrap text-amber-200">✦ Salon</a>
+        <div className="container mx-auto flex h-full items-center gap-1 min-[390px]:gap-3 sm:gap-6 px-2 sm:px-3 text-[10px] min-[370px]:text-xs sm:text-sm">
+          <SalonLink className="flex min-h-11 items-center whitespace-nowrap text-amber-200" />
           <a href="/something-there-is" className="whitespace-nowrap font-semibold text-[var(--cream)] hover:text-amber-200 transition-colors">Something There Is</a>
           <a href="https://medium.com/@liezlc_48039" target="_blank" rel="noopener noreferrer" className="hidden sm:block whitespace-nowrap text-teal-200 hover:text-teal-100 transition-colors" aria-label="Medium (opens in new tab)">Medium ↗</a>
           <a href="/commission" className="ml-auto whitespace-nowrap font-semibold text-amber-300 hover:text-amber-200 transition-colors">Commission<span className="hidden sm:inline"> the house</span></a>

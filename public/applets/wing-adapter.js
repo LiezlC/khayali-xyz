@@ -22,6 +22,7 @@
   }
 
   function render(nextPath, wingLabel, visitedCount) {
+    if (window.self !== window.top) return;
     var root = document.createElement('div');
     root.innerHTML =
       '<style>' +

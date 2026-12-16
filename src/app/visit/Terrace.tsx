@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
+import type { HouseClock } from "./HouseClock";
+import { useState } from "react";
 import "./terrace.css";
 
 // Up top, a year after the grounds: the roof terrace above the harbor where
@@ -152,12 +153,9 @@ function Neon() {
 const pin =
   "terrace-pin absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border border-[#9ff2ff] bg-[#0b1a2aeb] px-3 py-2 text-sm text-white hover:bg-[#123a4c] focus-visible:outline focus-visible:outline-4";
 
-export default function Terrace() {
-  const [phase, setPhase] = useState<Phase>("noon");
+export default function Terrace({ clock }: { clock: HouseClock }) {
+  const phase: Phase = clock.hour;
   const [watching, watch] = useState(false);
-  useEffect(() => {
-    if (location.hash === "#fireside") setPhase("fire");
-  }, []);
   const current = phases.find((p) => p.id === phase)!;
 
   return (
@@ -194,12 +192,13 @@ export default function Terrace() {
                 role="radio"
                 aria-checked={phase === p.id}
                 className="rounded-full border border-cyan-200/50 px-4 py-2 text-sm aria-checked:bg-cyan-200 aria-checked:text-black"
-                onClick={() => setPhase(p.id)}
+                onClick={() => clock.choose(p.id)}
               >
                 {p.label}
               </button>
             ))}
           </div>
+          {clock.control}
         </header>
 
         <div className="terrace-stage">
@@ -637,7 +636,7 @@ export default function Terrace() {
             <a className={pin + " left-[18%] top-[53%]"} href="/observatory">
               Look out over the harbor
             </a>
-            <a className={pin + " left-[55%] top-[57%]"} href="/something-there-is">
+            <a className={pin + " left-[55%] top-[57%]"} href="/applets/omnicanvas/index.html">
               The painted guests
             </a>
             <a className={pin + " left-[83%] top-[90%]"} href="/music">
@@ -666,7 +665,7 @@ export default function Terrace() {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-4 px-[5%] pb-7 pt-4">
-          <p aria-live="polite" className="max-w-3xl font-serif text-xl sm:text-3xl">
+          <p aria-live="off" className="max-w-3xl font-serif text-xl sm:text-3xl">
             {current.line}
           </p>
           <button

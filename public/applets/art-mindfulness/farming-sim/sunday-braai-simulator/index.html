@@ -364,7 +364,30 @@
             border: 1px solid #374151;
         }
 
+    #control-panel{margin-bottom:54px}
+#control-panel.translate-y-full{visibility:hidden}
+#guest{margin:0 auto 9px;color:#ffe1a3;font:16px/1.3 Georgia;text-align:center}
+#plate-zone{cursor:pointer;font:14px system-ui;color:white}
+#plate-zone[aria-pressed=true]{background:#b55220;outline:2px solid #ffd876}
+#patio-sound{font-size:12px;border-bottom:1px dotted currentColor}
+#trash-container .trash{touch-action:manipulation}
+@media(max-width:650px){
+.ui-layer{padding:6px;box-sizing:border-box}
+.hud-panel{padding:7px}
+.inventory-slot{width:42px;height:46px;font-size:22px}
+#control-panel>div{gap:4px}#control-panel .mr-4{margin-right:0}
+#guest{font-size:14px}
+}
+    .tree-left,.tree-right{pointer-events:none;z-index:1}
+.floor{transform:translateX(-50%);width:96%}
+.trash{line-height:1;padding:3px}
+.fireplace-outer{width:min(96%,440px)}
+.food-item{font-size:clamp(22px,4vh,35px);line-height:1;transform-origin:center}
+.food-item.cooked{outline:2px solid #baff78;border-radius:50%;filter:none}
+@media(max-width:650px){.wall-structure{width:92%}.tree-left,.tree-right{font-size:150px}.tree-left{left:-35px;bottom:63%}.tree-right{right:-40px}.food-item{font-size:25px}}
+@media(max-height:550px){.wall-structure{bottom:40%}.floor{height:50%}.hud-panel{padding:4px}#control-panel{margin-bottom:0}.food-item,.trash{font-size:19px}}
     </style>
+<script src="/applets/room-sound.js"></script>
 </head>
 <body>
 
@@ -413,12 +436,13 @@
             </div>
             <div class="hud-panel text-right">
                 <div class="text-2xl font-bold" id="score-display">0</div>
-                <div class="text-xs text-gray-400">SCORE</div>
+                <button id="patio-sound" aria-pressed="true" onclick="roomSound.toggle(this)">Sound on</button>
             </div>
         </div>
 
         <!-- Bottom Bar (Controls) -->
         <div class="hud-panel w-full max-w-2xl mx-auto mb-4 transition-transform duration-500 translate-y-full" id="control-panel">
+            <p id="guest" aria-live="polite">Green ring? Tap Serve and then the portion.</p>
             <div class="flex justify-between items-end">
                 <!-- Fire Control -->
                 <div class="w-1/3 mr-4">
@@ -448,9 +472,7 @@
                 </div>
 
                 <!-- Plate -->
-                <div class="inventory-slot bg-green-900 border-2 border-green-500" id="plate-zone">
-                    🍽️
-                </div>
+                <button class="inventory-slot bg-green-900" id="plate-zone" aria-pressed="false">Serve</button>
             </div>
         </div>
     </div>
@@ -509,13 +531,16 @@
             }
 
             bindEvents() {
-                // Plate zone click (simplified serving mechanism)
-                this.plateZone.addEventListener('click', () => {
-                    this.showFloatingText("Drag food here to serve!", this.plateZone.getBoundingClientRect().left, this.plateZone.getBoundingClientRect().top);
-                });
-            }
+                this.plateZone.onclick=()=>{
+                this.serving=!this.serving;
+                this.plateZone.setAttribute('aria-pressed',String(this.serving));
+                this.plateZone.textContent=this.serving?'Cancel':'Serve';
+                guest.textContent=this.serving?'Tap a portion on the grill.':'Tap a portion to flip it.';
+            };
+        }
 
-            startCleanup() {
+        startCleanup() {
+            roomSound.wake();
                 document.getElementById('start-modal').classList.remove('open');
                 this.phase = 'cleanup';
                 document.getElementById('phase-text').innerText = "Clean Up";
@@ -531,8 +556,8 @@
                     el.innerText = trashTypes[Math.floor(Math.random() * trashTypes.length)];
                     
                     // Random position on floor
-                    const left = 10 + Math.random() * 80;
-                    const top = 10 + Math.random() * 80;
+                    const left = 6 + i%5*17 + Math.random()*6;
+                    const top = 29 + Math.floor(i/5)*21 + Math.random()*4;
                     
                     el.style.left = `${left}%`;
                     el.style.top = `${top}%`;
@@ -548,6 +573,8 @@
             }
 
             collectTrash(el) {
+            el.onclick=null;
+            roomSound.play(330+this.score*3,.065,.32);
                 // Animation
                 el.style.transform = "scale(0) rotate(180deg)";
                 el.style.opacity = "0";
@@ -571,6 +598,13 @@
                 
                 // Slide up controls
                 this.controlPanel.classList.remove('translate-y-full');
+            this.lastTime=performance.now();
+            this.served=0;
+            this.soundLoop=setInterval(()=>{
+                if(this.heat<5 || document.hidden)return;
+                if(Math.random()<this.heat/135)roomSound.play(450+Math.random()*2100,.12,.04+Math.random()*.1,Math.random()-.5,0,'noise');
+                if(this.grillItems.length && this.heat>30)roomSound.play(5800,.048,.39,0,0,'noise');
+            },135);
                 
                 // Start Game Loop
                 requestAnimationFrame((t) => this.gameLoop(t));
@@ -578,7 +612,9 @@
 
             addWood() {
                 if(this.phase !== 'cooking') return;
-                this.heat = Math.min(this.heat + 30, 100);
+                roomSound.wake();
+            roomSound.play(180,.36,.45,0,0,'noise');
+            this.heat = Math.min(this.heat + 30, 100);
                 this.createSmoke();
                 this.updateHeatUI();
             }
@@ -611,7 +647,7 @@
             }
 
             placeFood(type) {
-                if(this.inventory[type] > 0 && this.heat > 20) {
+                if(this.inventory[type] > 0 && this.heat >= 30) {
                     this.inventory[type]--;
                     document.getElementById(`count-${type}`).innerText = this.inventory[type];
                     
@@ -625,7 +661,7 @@
                     
                     this.spawnFoodOnGrill(food);
                     this.grillItems.push(food);
-                } else if (this.heat <= 20) {
+                } else if (this.heat < 30) {
                     this.showFloatingText("Too cold! Add wood!", window.innerWidth/2, window.innerHeight - 200);
                 }
             }
@@ -639,8 +675,10 @@
                 
                 // Random pos on grill
                 // Grill area is roughly 300px wide
-                const x = 20 + Math.random() * 60;
-                const y = 20 + Math.random() * 40; // Keep it near the grate line
+                const slot=[0,1,2,3,4,5,6,7].find(n=>!this.grillItems.some(item=>item.slot===n));
+            food.slot=slot;
+            const x = 6 + (slot%4)*23;
+                const y = 13 + Math.floor(slot/4)*43; // Keep it near the grate line
                 
                 el.style.left = `${x}%`;
                 el.style.bottom = `${y}%`; // relative to fireplace inner
@@ -653,68 +691,20 @@
             }
 
             makeDraggable(el, foodObj) {
-                let isDragging = false;
-                
-                const onStart = (e) => {
-                    isDragging = true;
-                    el.style.zIndex = 1000;
-                };
+                el.onclick=e=>{
+                if(e.shiftKey || this.serving){
+                    this.serving=false;
+                    this.plateZone.setAttribute('aria-pressed','false');
+                    this.plateZone.textContent='Serve';
+                    this.serveFood(foodObj);
+                }else{
+                    roomSound.play(4200,.18,.55,0,0,'noise');
+                    this.flipFood(foodObj);
+                }
+            };
+        }
 
-                const onEnd = (e) => {
-                    if(!isDragging) return;
-                    isDragging = false;
-                    el.style.zIndex = 20;
-
-                    // Check if dropped on plate
-                    const rect = el.getBoundingClientRect();
-                    const plateRect = this.plateZone.getBoundingClientRect();
-
-                    // Simple collision detection
-                    if (
-                        rect.left < plateRect.right &&
-                        rect.right > plateRect.left &&
-                        rect.top < plateRect.bottom &&
-                        rect.bottom > plateRect.top
-                    ) {
-                        this.serveFood(foodObj);
-                    } else {
-                        // Snap back to grill if not on plate (simplified)
-                        // In a complex app we'd calculate positions, here we just leave it on grill visually
-                    }
-                };
-
-                // Mouse events
-                el.addEventListener('mousedown', onStart);
-                window.addEventListener('mouseup', onEnd);
-                
-                // Move logic is handled by CSS transform in a real drag lib, 
-                // but for this simple version, we will just use Click to Serve if cooked?
-                // Actually, let's implement a simple follow-mouse for drag
-                
-                window.addEventListener('mousemove', (e) => {
-                    if(isDragging) {
-                        // Move element to mouse pos
-                        // We need to convert page coordinates to container relative
-                        // This is complex without a library.
-                        // ALTERNATIVE: Click to flip, Shift+Click to serve.
-                    }
-                });
-                
-                // Let's override with a simpler interaction model for robustness
-                el.onmousedown = null;
-                window.onmouseup = null;
-                window.onmousemove = null;
-
-                el.onclick = (e) => {
-                    if(e.shiftKey) {
-                        this.serveFood(foodObj);
-                    } else {
-                        this.flipFood(foodObj);
-                    }
-                };
-            }
-
-            flipFood(food) {
+        flipFood(food) {
                 // Visual flip
                 food.el.style.transform = "scaleX(-1)";
                 setTimeout(() => food.el.style.transform = "scaleX(1)", 200);
@@ -744,7 +734,10 @@
                     msg = "Raw! 🤢";
                 }
                 
-                this.score += points;
+                guest.textContent=guests[this.served++];
+            roomSound.play(food.state==='cooked'?659:220,.12,.65);
+            roomSound.play(food.state==='cooked'?988:165,.08,.8,.35,.15);
+            this.score += points;
                 this.updateScore();
                 this.showFloatingText(msg, window.innerWidth - 100, window.innerHeight - 100);
 
@@ -755,7 +748,10 @@
                 const totalInventory = this.inventory.steak + this.inventory.sausage + this.inventory.corn;
                 if(totalInventory === 0 && this.grillItems.length === 0) {
                     setTimeout(() => {
-                        document.getElementById('final-score').innerText = this.score;
+                        this.phase='end';
+                    clearInterval(this.soundLoop);
+                    document.getElementById('final-score').insertAdjacentText('beforebegin',guest.textContent);
+                    document.getElementById('final-score').innerText = this.score;
                         document.getElementById('end-modal').classList.add('open');
                     }, 1000);
                 }
@@ -776,8 +772,8 @@
                 // Cook food
                 this.grillItems.forEach(item => {
                     // Cooking speed depends on heat
-                    if(this.heat > 30) {
-                        const speed = (this.heat / 100) * 0.2;
+                    if(this.heat >= 30) {
+                        const speed = (this.heat / 100) * 0.2 * Math.min(3,dt*.06);
                         item.cookLevel += speed;
                         this.updateFoodVisuals(item);
                     }
@@ -823,10 +819,21 @@
         }
 
         // Init
-        const game = new BBQGame();
+        const guest=document.getElementById('guest');
+    const guests=[
+        'The neighbor has brought a chair. He says the music was better at four.',
+        'A husky has joined the queue again. Different scarf.',
+        'The DJ would like a mielie she can eat with one hand.',
+        'The mannequin at the railing has requested a bib.',
+        'An octopus from the harbor is counting the tongs.',
+        'The moon would like hers wrapped. She’s on nights.',
+        'An algorithm has come back for seconds. It brought its own fork.',
+        'The mountain has pulled up a chair. We may need a bigger roof.'
+    ];
+    const game = new BBQGame();
 
     </script>
-<script>window.KHAYALI_GAME_HELP={"emoji":"🔥","title":"Sunday Braai","tagline":"Clean the yard. Build the fire. Feed the people.","objective":"Turn a chaotic backyard into a successful Sunday braai.","steps":["Begin by cleaning the scattered mess.","Add wood and manage the heat.","Place food, cook it carefully and plate the meal."],"controls":"Mouse / tap = clean, fuel, cook and serve"};</script><script src=/applets/game-help.js></script>
+<script>window.KHAYALI_GAME_HELP={"emoji":"🔥","title":"Sunday Braai","tagline":"Clean the yard. Build the fire. Feed the people.","objective":"Turn a chaotic backyard into a successful Sunday braai.","steps":["Begin by cleaning the scattered mess.","Add wood and manage the heat.","Tap Serve and then a portion on the grill. See who joins the queue."],"controls":"Mouse / tap = clean, fuel, cook and serve"};</script><script src=/applets/game-help.js></script>
 <script src="/applets/wing-adapter.js" defer></script>
 <script src="/house-return.js" defer></script>
 </body>

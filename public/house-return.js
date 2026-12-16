@@ -53,7 +53,11 @@
     mountLater(glow);
   }
 
-  try { if (sessionStorage.getItem('khayali-doorway-closed') === location.pathname) return; } catch {}
+  let back = '/visit';
+  try {
+    const spot = sessionStorage.getItem('kh-salon-spot');
+    if (['grounds','terrace','windows','stoep','chimes'].includes(spot)) back += '#' + spot;
+  } catch {}
 
   const bar = document.createElement('nav');
   bar.id = 'khayali-doorway';
@@ -87,13 +91,8 @@
   const close = document.createElement('button');
   close.type = 'button';
   close.textContent = '×';
-  close.setAttribute('aria-label', 'Hide the doorway');
+  close.setAttribute('aria-label', 'Collapse the doorway');
   close.style.cssText = style + 'color:#93a7a4;padding:0 12px;font-size:18px';
-  close.addEventListener('click', () => {
-    bar.remove();
-    try { sessionStorage.setItem('khayali-doorway-closed', location.pathname); } catch {}
-  });
-
   const lit = link('/lantern-room', '✦ ' + trail.rooms.length + ' lit · ' + trail.sigils.length + '/' + TOTAL, '#93a7a4');
   lit.title = trail.sigils.length >= OPEN_AT ? 'A hidden door is open' : 'Lanterns lit and sigils found';
   if (trail.sigils.length >= OPEN_AT) lit.style.color = '#ffe39a';
@@ -129,8 +128,22 @@
   preference.addEventListener('change', syncFlight);
   window.addEventListener('storage', syncFlight);
   window.addEventListener('pageshow', syncFlight);
-  close.addEventListener('click', () => visitor.remove());
-  bar.append(brand, link(home.href, '← ' + home.label, '#9ce4d7'), next, link(ask.href, ask.label + (ask.external ? ' ↗' : ''), '#e8bd73', ask.external), lit, motion, close);
+  const salon = link(back, '← Back to salon', '#ffe39a');
+  salon.style.whiteSpace = 'nowrap';
+  const links = [brand, link(home.href, '← ' + home.label, '#9ce4d7'), next, link(ask.href, ask.label + (ask.external ? ' ↗' : ''), '#e8bd73', ask.external), lit, motion];
+  function expand(open) {
+    close.textContent = open ? '×' : '•••';
+    close.setAttribute('aria-label', open ? 'Collapse the doorway' : 'More destinations');
+    close.setAttribute('aria-expanded', String(open));
+    bar.replaceChildren(salon, close, ...(open ? links : []));
+    bar.style.maxHeight = '80dvh';
+    bar.style.overflowY = 'auto';
+  }
+  close.addEventListener('click', () => expand(close.getAttribute('aria-expanded') !== 'true'));
+  expand(false);
+  const hideDuplicateDock = document.createElement('style');
+  hideDuplicateDock.textContent = '#kh-wing-dock{display:none!important}';
+  document.head.appendChild(hideDuplicateDock);
   const mount = () => document.body.append(bar, visitor);
   document.body ? mount() : document.addEventListener('DOMContentLoaded', mount);
 })();

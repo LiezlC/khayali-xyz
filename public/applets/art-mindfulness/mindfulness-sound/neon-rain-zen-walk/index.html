@@ -257,7 +257,16 @@
             transform: scale(1.5);
         }
 
+    .ui-panel{bottom:76px;box-sizing:border-box}
+#rain-instrument{display:flex;gap:8px;align-items:center;font:14px system-ui;flex-wrap:wrap}
+#rain-instrument select{background:#14162b;color:white;padding:6px;border:1px solid #785477;border-radius:10px}
+@media(max-width:600px){.ui-panel{padding:10px;gap:8px;width:96%}.controls-grid{gap:7px;grid-template-columns:1fr 1fr}.control-group{min-width:0}.ui-header{font-size:15px}}
+    .tree{bottom:100%;left:-150px}
+.scene{isolation:isolate}
+.orb:after{content:"";position:absolute;inset:-10px;border-radius:50%}
+.tree svg{filter:none}
     </style>
+<script src="/applets/room-sound.js"></script>
 </head>
 <body>
 
@@ -288,7 +297,10 @@
             <span>Neon Zen</span>
             <button class="action-btn" id="pauseBtn">⏸ Pause</button>
         </div>
-        <div class="controls-grid">
+        <div id="rain-instrument">
+<button class="action-btn" id="listen" aria-pressed="false">Hear the rain</button>
+<label>On <select id="surface"><option>Leaves</option><option>Tin roof</option><option>Glass</option></select></label>
+</div><div class="controls-grid">
             <div class="control-group">
                 <label>Atmosphere Hue</label>
                 <input type="range" id="hueRange" min="0" max="360" value="320">
@@ -307,7 +319,7 @@
             </div>
         </div>
         <div style="text-align: center; font-size: 0.8rem; margin-top: 10px; color: rgba(255,255,255,0.5);">
-            Click floating orbs to collect energy • Drag to look around
+            Touch the rain to play a drop. Catch an orb for a chord.
         </div>
     </div>
 
@@ -464,8 +476,8 @@
             // Data for animation
             const orbData = {
                 el: orb,
-                x: (Math.random() - 0.5) * 2000, // 3D world X
-                y: -200, // Height above ground
+                x: (Math.random() - 0.5) * innerWidth * .83, // 3D world X
+                y: -innerHeight*(.15+Math.random()*.24), // Height above ground
                 z: MAX_Z,
                 active: true
             };
@@ -479,9 +491,40 @@
             state.orbs.push(orbData);
         }
 
-        function collectOrb(orbData) {
+        const surface=document.getElementById('surface');
+const listen=document.getElementById('listen');
+let raining=false;
+function drop(x, bloom=false){
+    const pan=x/innerWidth*1.6-.8;
+    const f=[329.63,392,440,493.88,587.33,659.26][Math.max(0,Math.min(5,Math.floor(x/innerWidth*6)))];
+    switch(surface.selectedIndex){
+        case 0:roomSound.play(f*4,.09,.18,pan,0,'noise');roomSound.play(f/2,.034,.16,pan);break;
+        case 1:roomSound.play(f,.056,.31,pan,0,'triangle');roomSound.play(f*2.72,.024,.24,pan);break;
+        case 2:roomSound.play(f*2,.047,1.4,pan);roomSound.play(f*3,.02,.85,pan);break;
+    }
+    if(bloom)[1,1.5,2].forEach((r,i)=>roomSound.play(f*r,.068,1.6,pan,i*.13));
+}
+function rainfall(){
+    if(raining && !state.paused && !document.hidden && state.rainIntensity>0)drop(Math.random()*innerWidth);
+    setTimeout(rainfall,85+Math.random()*4700/(state.rainIntensity+3));
+}
+rainfall();
+listen.onclick=()=>{
+    roomSound.wake();
+    raining=!raining;
+    listen.textContent=raining?'Quiet rain':'Hear the rain';
+    listen.setAttribute('aria-pressed',String(raining));
+};
+surface.onchange=()=>{roomSound.wake();drop(innerWidth/2)};
+scene.addEventListener('pointerdown',e=>{
+    if(state.paused || e.target.closest('.orb'))return;
+    roomSound.wake();drop(e.clientX);
+});
+function collectOrb(orbData) {
             if(!orbData.active) return;
             orbData.active = false;
+    roomSound.wake();
+    drop(orbData.el.getBoundingClientRect().left,true);
             
             // Visual feedback
             orbData.el.style.transform = "scale(3)";
@@ -504,6 +547,7 @@
             }, 500);
         }
 
+        spawnOrb();
         setInterval(spawnOrb, 2000); // Spawn orb every 2s
 
         /* --- Main Loop --- */
@@ -552,7 +596,7 @@
                 // Parallax X based on mouse
                 const parallaxX = (state.mouseX * 100) * scale;
 
-                const x2d = (tree.x * scale) + cx + parallaxX;
+                const x2d = (tree.x * Math.min(1,innerWidth/900) * scale) + cx + parallaxX;
                 const y2d = (100 * scale) + cy + (scale * 200); // Adjust Y to anchor to "ground"
 
                 tree.el.style.transform = `translate3d(${x2d}px, ${y2d}px, 0) scale(${scale})`;
@@ -562,7 +606,7 @@
                 const opacity = Math.min(1, (MAX_Z - tree.z) / 500);
                 tree.el.style.opacity = opacity;
                 // Blur distant trees
-                const blur = Math.max(0, (tree.z - 500) / 100);
+                const blur = Math.min(4,Math.max(0,(tree.z-700)/300));
                 tree.el.style.filter = `blur(${blur}px) drop-shadow(0 0 10px var(--glow-color))`;
             });
 
@@ -571,15 +615,15 @@
                 if(!orb.active) return;
                 const scale = fov / (fov + orb.z);
                 const parallaxX = (state.mouseX * 100) * scale;
-                const x2d = (orb.x * scale) + cx + parallaxX;
+                const x2d = Math.max(24,Math.min(innerWidth-24,(orb.x * scale) + cx + parallaxX));
                 const y2d = (orb.y * scale) + cy;
                 
                 orb.el.style.transform = `translate(-50%, -50%)`; // Center anchor
                 orb.el.style.left = `${x2d}px`;
                 orb.el.style.top = `${y2d}px`;
-                orb.el.style.width = `${20 * scale}px`;
-                orb.el.style.height = `${20 * scale}px`;
-                orb.el.style.zIndex = Math.floor(MAX_Z - orb.z + 10);
+                orb.el.style.width = `${20 + 14 * scale}px`;
+                orb.el.style.height = `${20 + 14 * scale}px`;
+                orb.el.style.zIndex = Math.floor(MAX_Z - orb.z + 25);
             });
 
             // Render Rain

@@ -1,0 +1,25 @@
+.forager-perch {
+  display:inline-flex;align-items:center;gap:12px;max-width:100%;
+  font:23px/1.12 var(--font-display),Georgia,serif;color:#ffe0a4;
+  text-decoration:none;border-radius:12px;
+}
+.entrance-copy .forager-perch{margin-top:18px}
+.forager-perch svg{width:clamp(76px,9vw,110px);overflow:visible}
+.forager-perch small{display:block;font:12px/1.6 system-ui,sans-serif;color:#a7dfd8;letter-spacing:.07em;margin-top:3px}
+.forager-perch:hover,.forager-perch:focus-visible{color:white;text-decoration:underline;text-underline-offset:4px}
+.forager-dew{filter:drop-shadow(0 0 5px #6fffd9)}
+@media(prefers-reduced-motion:no-preference){
+  [data-motion="playing"] .forager-hop{animation:perch-hop 9s ease-in-out infinite}
+  [data-motion="playing"] .forager-dew{animation:perch-dew 9s ease-in-out infinite}
+}
+@keyframes perch-hop{
+  0%,68%,82%,100%{transform:translate(0,0)}
+  70%{transform:translate(0,2px)}
+  74%{transform:translate(17px,-10px)}
+  78%{transform:translate(9px,0)}
+}
+@keyframes perch-dew{
+  0%,72%,100%{opacity:1}
+  74%,82%{opacity:0}
+}
+@media(max-width:480px){.forager-perch{font-size:21px;gap:8px}}

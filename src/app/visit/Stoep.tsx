@@ -1,5 +1,8 @@
 "use client";
-import { useState, useRef, useEffect } from "react";
+import ForagerPerch from "@/components/ForagerPerch";
+import Chimes from "./Chimes";
+import type { HouseClock } from "./HouseClock";
+import { useState, useRef } from "react";
 import { useImmersion } from "@/components/Immersion";
 
 const playlist = "https://www.youtube.com/playlist?list=PLNJaFa3SeKvA";
@@ -161,12 +164,10 @@ const questions = [
   "What’s the strangest thing you’ve taken home from a party?",
 ];
 
-export default function Stoep() {
+export default function Stoep({ clock }: { clock: HouseClock }) {
   const [playing, play] = useState(false);
-  const [late, switchSet] = useState(false);
-  useEffect(() => {
-    if (location.hash === "#late") switchSet(true);
-  }, []);
+  const late = clock.hour === "fire";
+  const [deckNight, setDeckNight] = useState(false);
   const [index, ask] = useState(0);
   const sofa = useRef<HTMLDialogElement>(null);
   const { paused } = useImmersion();
@@ -175,7 +176,7 @@ export default function Stoep() {
   return (
     <section
       className="border-b border-[#f9c67b55] bg-[#130e20] text-orange-100"
-      aria-label="On the stoep"
+      id="stoep" aria-label="On the stoep"
     >
       <div className="relative mx-auto max-w-[1500px] overflow-hidden">
         <div className="relative aspect-[2/1] max-h-[72svh] w-full max-sm:aspect-[1.72]">
@@ -200,7 +201,7 @@ export default function Stoep() {
             <button
               aria-pressed={late}
               className="rounded-full border border-white/60 bg-black/70 px-3 py-2 text-xs text-white sm:text-base"
-              onClick={() => switchSet(!late)}
+              onClick={() => clock.choose(late ? "noon" : "fire")}
             >
               {late ? "☀ Afternoon" : "☾ After dark"}
             </button>
@@ -223,6 +224,7 @@ export default function Stoep() {
               onClick={(e) => {
                 if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
                 e.preventDefault();
+                if (!playing) setDeckNight(late);
                 play(!playing);
                 if (!playing)
                   requestAnimationFrame(() =>
@@ -255,15 +257,23 @@ export default function Stoep() {
               </a>
             </p>
           </div>
+          <ForagerPerch />
+          <div className="flex flex-wrap items-center gap-3">
+            {clock.control}
+            <a href="#chimes" className="underline underline-offset-4">Wind chimes</a>
+            <a href="#grounds" className="underline underline-offset-4">Out back</a>
+            <a href="#terrace" className="underline underline-offset-4">Up to the roof</a>
           <a
             className="rounded-full bg-orange-200 px-5 py-3 text-sm font-semibold text-black hover:bg-teal-100"
             href="#windows"
           >
             Wander inside ↓
           </a>
+          </div>
         </div>
       </div>
-      {playing && <Decks late={late} />}
+      {playing && <Decks late={deckNight} />}
+      <Chimes />
       <a
         href="/ding-dong-gold"
         className="group relative mx-auto flex max-w-[1500px] items-center gap-4 overflow-hidden border-y border-amber-300/40 bg-gradient-to-r from-[#2f0b16] via-[#401923] to-[#112723] px-[5%] py-5 sm:gap-8"

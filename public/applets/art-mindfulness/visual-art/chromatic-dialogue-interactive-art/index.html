@@ -141,12 +141,28 @@
 
         /* SVG Icons */
         .icon { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    #artCanvas{touch-action:none;cursor:crosshair}
+.tooltip{width:95%;text-align:center;opacity:1;animation:none;color:white;font-size:12px;letter-spacing:1px}
+.controls{bottom:76px;gap:8px;max-width:96vw;padding:10px;flex-wrap:wrap;justify-content:center}
+.controls>div{display:flex;gap:9px}
+#players{position:absolute;top:66px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:23}
+#players button{font:14px system-ui;width:auto;height:auto;border:1px solid #fff6;padding:10px 16px;white-space:nowrap;border-radius:30px;background:#151327ed;color:white}
+#seam{pointer-events:none;position:absolute;inset:120px 50% 150px auto;z-index:3;border-left:1px dashed #fff5}
+#seam:before,#seam:after{position:absolute;top:0;color:#fff;font:italic 18px Georgia;white-space:nowrap}
+#seam:before{content:'I · bass';right:20px}
+#seam:after{content:'II · bells';left:20px}
+@media(max-width:450px){.controls{gap:3px}.controls button{width:34px}.palette-dot{width:20px;height:20px}}
+    .controls button{color:#fff}.controls button.active{color:#8ddfff}.controls{width:max-content;box-sizing:border-box}.controls .palette-dot{cursor:pointer}
     </style>
+<script src="/applets/room-sound.js"></script>
 </head>
 <body>
 
 <div id="app-container">
-    <div class="tooltip">Paint the silence between them</div>
+    <div class="tooltip">Drag to paint. Higher strokes play higher notes.</div>
+<div id="players"><button id="duo" aria-pressed="false">Play a duet</button>
+<button onclick="roomSound.toggle(this)" aria-pressed="true">Sound on</button></div>
+<div id="seam" hidden></div>
     
     <canvas id="artCanvas"></canvas>
 
@@ -307,36 +323,59 @@
         }
     }
 
-    window.addEventListener('mousemove', (e) => {
-        mouse.x = e.clientX;
-        mouse.y = e.clientY;
-        
-        // Add drips if moving fast or randomly
-        if (Math.random() > 0.5) {
-            addDrip(mouse.x, mouse.y);
-        }
-    });
+    const brushes = new Map();
+const duo = document.getElementById('duo');
+let together = false;
+duo.onclick = () => {
+    together = !together;
+    document.getElementById('seam').hidden = !together;
+    duo.setAttribute('aria-pressed', String(together));
+    duo.textContent = together ? 'Play solo' : 'Play a duet';
+    document.querySelector('.tooltip').textContent = together
+      ? 'One player on each side. Use two fingers or take turns.'
+      : 'Drag to paint. Higher strokes play higher notes.';
+};
+function stroke(e, brush) {
+    const x=e.clientX, y=e.clientY;
+    const band=Math.max(0, Math.min(9,Math.floor((1-y/height)*10)));
+    const color=currentPalette[(band+(brush.right?2:0))%5];
+    const now=performance.now();
+    if(brush.last && now-brush.last<14)return;
+    brush.last=now;
+    if(brush.band===undefined){
+        for(let i=0;i<7;i++)particles.push(new Drip(x+Math.random()*34-17,y+Math.random()*20,color));
+    }
+    particles.push(new Drip(x,y,color));
+    if(brush.band===band || now-brush.noteAt<75)return;
+    brush.band=band;
+    brush.noteAt=now;
+    particles.push(new Splatter(x,y,color));
+    const root=[196,220,174.61,164.81][Object.values(palettes).indexOf(currentPalette)];
+    const freq=root*[1,1.125,1.25,1.5,1.6667][band%5]*(band>=5?2:1)*(brush.right?2:1);
+    const pan=together?(brush.right ? .6 : -.6):x/width-.5;
+    roomSound.play(freq,.13,1.2,pan);
+    roomSound.play(freq*(brush.right?3.01:2),.032,.55,pan);
+}
+// A crossing stroke keeps the voice it started with.
+canvas.addEventListener('pointerdown',e=>{
+    roomSound.wake();
+    canvas.setPointerCapture(e.pointerId);
+    const brush={right:together && e.clientX>=width/2,noteAt:-Infinity};
+    brushes.set(e.pointerId,brush);
+    stroke(e,brush);
+});
+canvas.addEventListener('pointermove',e=>{
+    const brush=brushes.get(e.pointerId);
+    if(brush)stroke(e,brush);
+    else if(!together && e.pointerType==='mouse' && Math.random()<.4)addDrip(e.clientX,e.clientY);
+});
+canvas.addEventListener('lostpointercapture',e=>brushes.delete(e.pointerId));
 
-    window.addEventListener('touchmove', (e) => {
-        const touch = e.touches[0];
-        addDrip(touch.clientX, touch.clientY);
-    });
-
-    window.addEventListener('click', (e) => {
-        // Burst of drips
-        for(let i=0; i<10; i++) {
-            addDrip(e.clientX + (Math.random()-0.5)*40, e.clientY + (Math.random()-0.5)*40);
-        }
-        // Big splatter
-        const color = currentPalette[Math.floor(Math.random() * currentPalette.length)];
-        particles.push(new Splatter(e.clientX, e.clientY, color));
-    });
-
-    // UI Functions
+// UI Functions
     function setPalette(name) {
         currentPalette = palettes[name];
         document.querySelectorAll('.palette-dot').forEach(dot => dot.classList.remove('selected'));
-        event.target.classList.add('selected');
+        document.querySelectorAll('.palette-dot')[Object.keys(palettes).indexOf(name)].classList.add('selected');
     }
 
     function clearCanvas() {

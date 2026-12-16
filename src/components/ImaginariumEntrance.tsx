@@ -1,3 +1,4 @@
+import ForagerPerch from './ForagerPerch'
 import Butterfly from './Butterfly'
 import HouseArrow from '@/components/HouseArrow'
 import Link from 'next/link'
@@ -15,6 +16,7 @@ export default function ImaginariumEntrance() {
         <p className="entrance-line">Where carbon meets silicon and we start making things up.</p>
         <p className="entrance-note">The arty end of the multivariate.</p>
         <div className="entrance-actions"><Link className="house-button" href="/music">Listen to Khayali Tunes</Link><Link className="house-button house-button-outline" href="/wander">Open the Atlas <HouseArrow /></Link></div>
+        <ForagerPerch />
       </div>
       <div className="entrance-foot"><a href="#tunes">Khayali Tunes <HouseArrow down /></a><MotionToggle /></div>
     </DepthScene>

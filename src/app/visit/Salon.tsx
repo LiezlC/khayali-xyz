@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import { MotionToggle } from "@/components/Immersion";
 import "./salon.css";
 import Butterfly from "@/components/Butterfly";
+import { useHouseClock } from "./HouseClock";
 import Stoep from "./Stoep";
 import Grounds from "./Grounds";
 import Terrace from "./Terrace";
@@ -65,23 +66,43 @@ const rooms = [
 ] as const;
 const key = "kh-salon-v1";
 export default function Salon() {
+  const clock = useHouseClock();
   const [i, pick] = useState(0),
     [lit, setLit] = useState<string[]>([]),
     [note, write] = useState("");
   const modal = useRef<HTMLDialogElement>(null);
   const [, , name, title, body, action, url] = rooms[i];
   useEffect(() => {
+    function remember(event: MouseEvent) {
+      const link = event.target instanceof Element ? event.target.closest("a") : null;
+      if (!link || link.origin !== location.origin || link.pathname === "/visit") return;
+      const spot = link.closest("#grounds,#terrace,#windows,#chimes,#stoep")?.id;
+      if (spot) {
+        try {
+          sessionStorage.setItem("kh-salon-spot", spot);
+          if (spot === "windows") sessionStorage.setItem("kh-salon-window", link.pathname);
+        } catch {}
+      }
+    }
+    document.addEventListener("click", remember, true);
     function read() {
       try {
         const v = JSON.parse(localStorage.getItem(key) || "[]");
         if (Array.isArray(v)) setLit(v);
       } catch {}
-      const n = rooms.findIndex((r) => r[6] === location.hash.slice(1));
+      let room = location.hash.slice(1);
+      if (room === "windows") {
+        try { room = sessionStorage.getItem("kh-salon-window") || ""; } catch {}
+      }
+      const n = rooms.findIndex((r) => r[6] === room);
       if (n >= 0) pick(n);
     }
     read();
     window.addEventListener("hashchange", read);
-    return () => window.removeEventListener("hashchange", read);
+    return () => {
+      document.removeEventListener("click", remember, true);
+      window.removeEventListener("hashchange", read);
+    };
   }, []);
   function choose(j: number) {
     location.hash = rooms[j][6];
@@ -96,9 +117,9 @@ export default function Salon() {
   }
   return (
     <>
-      <Stoep />
-      <Grounds />
-      <Terrace />
+      <Stoep clock={clock} />
+      <Grounds clock={clock} />
+      <Terrace clock={clock} />
       <div id="windows" className="salonScope scroll-mt-36">
         <div className="salon">
           <div className="hall">

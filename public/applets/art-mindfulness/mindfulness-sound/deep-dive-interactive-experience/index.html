@@ -196,11 +196,16 @@
             100% { opacity: 0; }
         }
 
+    .controls{padding:10px 8px 78px;gap:14px;flex-wrap:wrap}
+        .hint{width:95%;text-align:center;color:white}
+        @media(max-width:720px){.controls{gap:6px}.control-group,.control-group input{width:26vw}.btn-dive{padding:7px 14px}.hint{top:26%}}
+        @media(max-height:510px){.controls{padding-bottom:5px}}
     </style>
 </head>
 <body>
 
     <canvas id="world"></canvas>
+    <button id="tide" aria-pressed="true" style="position:fixed;top:14px;right:14px;z-index:1000;border:1px solid #adf;border-radius:22px;color:white;background:#081426de;padding:12px">Sound on</button>
 
     <div id="ui-layer">
         <div class="title-container">
@@ -215,7 +220,7 @@
             <div class="element plant" style="animation-delay: 0.5s;">🪴</div>
         </div>
 
-        <div class="hint">Click the water to ripple • Adjust controls below</div>
+        <div class="hint">Tap the sky for bells. Tap the water for an echo.</div>
 
         <div class="controls">
             <div class="control-group">
@@ -264,7 +269,7 @@
         resize();
 
         // Interaction
-        canvas.addEventListener('mousedown', (e) => {
+        canvas.addEventListener('pointerdown', (e) => {
             triggerRipple(e.clientX, e.clientY);
         });
         
@@ -274,7 +279,34 @@
             }
         });
 
+        let ocean, audible=true;
+        const tide=document.getElementById('tide');
+        tide.onclick=()=>{
+            audible=!audible;
+            tide.textContent=audible?'Sound on':'Sound off';
+            tide.setAttribute('aria-pressed',String(audible));
+            if(ocean) audible?ocean.resume():ocean.suspend();
+        };
+        function sing(x,y){
+            if(!audible || !window.AudioContext)return;
+            ocean ??= new AudioContext();
+            if(ocean.state==='suspended')ocean.resume();
+            const sky=y<=height/2;
+            const pitch=[196,220,261.63,293.66,329.63,392,440,523.25][Math.min(7,Math.floor(8*x/width))];
+            for(const [delay,ratio,vol] of [[0,1,.095],[.02,2.005,.028],[.31,1.5,.031],[.62,2,.015]]){
+                const start=ocean.currentTime+delay;
+                const osc=ocean.createOscillator(), gain=ocean.createGain(), pan=ocean.createStereoPanner();
+                pan.pan.value=(x/width-.5)*(delay>.25?-1.3:1.3);
+                osc.frequency.value=pitch*ratio*(sky?2:1);
+                osc.connect(gain).connect(pan).connect(ocean.destination);
+                gain.gain.setValueAtTime(0,start);
+                gain.gain.linearRampToValueAtTime(vol,start+(sky?.01:.06));
+                gain.gain.exponentialRampToValueAtTime(.0001,start+1.6);
+                osc.start(start);osc.stop(start+1.65);
+            }
+        }
         window.triggerRipple = function(x, y, strength = 20) {
+            if(strength===20) sing(x,y);
             // Only ripple if clicking in the "water" (bottom half)
             if (y > height / 2) {
                 ripples.push({

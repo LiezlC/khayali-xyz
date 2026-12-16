@@ -169,7 +169,11 @@
                     <img id="dog-portrait" class="dog-portrait relative z-10" src="images/howling-husky.webp" alt="A husky offering a bark for interpretation">
                 </div>
                 
-                <p id="status-text" class="text-gray-500 italic mb-4">Choose a model bark, or bring your own.</p>
+                <aside id="pack" style="margin:0 auto 12px;padding:14px;border-radius:18px;background:#142a37;color:#ffdf9c;position:relative;z-index:12">
+              <button type="button" style="color:white;background:#245763;border-radius:20px;padding:8px 14px;border:1px solid #67bcb7" id="opinion">Ask the dogs about the party</button>
+              <p id="pack-line" aria-live="polite" style="margin-top:9px;font:18px/1.4 Georgia">Fictional dispatches from the railing</p>
+            </aside>
+            <p id="status-text" class="text-gray-500 italic mb-4">Choose a model bark, or bring your own.</p>
                 <label class="upload-zone text-sm text-teal-900 font-bold">
                     <span>🎙 Upload a bark to explore</span>
                     <span class="block text-xs font-normal text-teal-700 mt-1">MP3, WAV, M4A or browser-supported audio</span>
@@ -424,7 +428,8 @@
         let audioContext;
         function synthBark(scenario) {
             audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
-            const start = audioContext.currentTime + .03;
+            if(audioContext.state==='suspended')audioContext.resume();
+    const start = audioContext.currentTime + .03;
             scenario.rhythm.forEach((offset, index) => {
                 const osc = audioContext.createOscillator();
                 const grit = audioContext.createOscillator();
@@ -445,7 +450,38 @@
             });
         }
 
-        function demoBark(type, button) {
+        const railing = {
+    playful:['Hoop, social secretary',[
+        'I gave the new arrival a tennis ball. We’re friends now.',
+        'The DJ dropped the bass. I brought it back.',
+        'Everyone into the pool. Yes, even the person holding the towels.'
+    ]],
+    alert:['Radar, head of security',[
+        'Someone at the gate claims to be the wind. I know the wind.',
+        'The painted fellow hasn’t blinked since Tuesday. I’ll stay here.',
+        'One of the guests has eight arms. Who counted the tongs?'
+    ]],
+    needy:['Velvet, keeper of cushions',[
+        'There’s a human asleep on my pillow. Wake me when she moves.',
+        'My bowl is empty. I appreciate that this is the fourth time we’ve discussed it.',
+        'I’ve saved you a place on the couch. You may need to sit on the arm.'
+    ]]
+};
+const visits={playful:0,alert:0,needy:0};
+const report=document.getElementById('pack-line');
+let turn=0;
+function dispatch(type){
+    const [name,lines]=railing[type];
+    report.textContent=name+' · “'+lines[visits[type]++%lines.length]+'”';
+}
+document.getElementById('opinion').onclick=()=>{
+    const type=['playful','alert','needy'][turn++%3];
+    dispatch(type);
+    document.getElementById('dog-portrait').src=scenarios[type].image;
+    synthBark(scenarios[type]);
+};
+function demoBark(type, button) {
+    dispatch(type);
             document.querySelectorAll('.bark-button').forEach(item => item.classList.remove('active'));
             button && button.classList.add('active');
             const scenario = scenarios[type];
@@ -454,7 +490,10 @@
             simulateBark(type);
         }
 
-        function simulateBark(type) {
+        let run=0;
+function simulateBark(type, texts=scenarios[type].text) {
+    const id=++run;
+    cancelAnimationFrame(animationId);
             const scenario = scenarios[type];
             const dogContainer = document.getElementById('dog-container');
             const statusText = document.getElementById('status-text');
@@ -473,7 +512,7 @@
 
             // 1. Start Barking
             dogContainer.classList.add('barking');
-            statusText.innerText = "Recording Audio...";
+            statusText.innerText = "Playing out a scenario…";
             
             // Start Waveform
             isRunning = true;
@@ -481,7 +520,8 @@
 
             // 2. AI Processing (Simulated delay)
             setTimeout(() => {
-                dogContainer.classList.remove('barking');
+                if(id!==run)return;
+        dogContainer.classList.remove('barking');
                 statusText.innerText = "Processing Neural Data...";
                 document.body.classList.add('thinking');
                 
@@ -497,13 +537,14 @@
 
             // 3. Show Results
             setTimeout(() => {
-                isRunning = false;
+                if(id!==run)return;
+        isRunning = false;
                 document.body.classList.remove('thinking');
                 progressBar.style.width = '0%';
                 statusText.innerText = "Analysis Complete";
 
                 // Random text from array
-                const randomText = scenario.text[Math.floor(Math.random() * scenario.text.length)];
+                const randomText = texts[Math.floor(Math.random() * texts.length)];
                 document.getElementById('translation-text').innerText = `"${randomText}"`;
 
                 // Set Gauges
@@ -557,13 +598,13 @@
                 const crossingRate = crossings / Math.max(1, samples);
                 const type = rms > .16 || crossingRate > .16 ? 'alert' : crossingRate > .085 ? 'playful' : 'needy';
                 const scenario = scenarios[type];
-                scenario.text = type === 'alert'
+                const readings = type === 'alert'
                     ? ['High-energy signal: attention may be needed.']
                     : type === 'playful'
                         ? ['Bright, patterned signal: possible invitation or excitement.']
                         : ['Softer signal: possible request for closeness or attention.'];
                 document.getElementById('dog-portrait').src = scenario.image;
-                simulateBark(type);
+                simulateBark(type,readings);
             } catch (error) {
                 status.innerText = 'I could not decode that format here. Try WAV or MP3.';
             }

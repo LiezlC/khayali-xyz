@@ -1,3 +1,4 @@
+import SalonLink from "@/components/SalonLink";
 import Image from 'next/image';
 import { pageMeta } from '@/lib/pageMeta';
 
@@ -15,7 +16,7 @@ export default function SomethingThereIsPage() {
         <div className="relative mx-auto max-w-6xl">
           <Image src="/images/atlas/lania.webp" alt="Cape Town at dusk through the window above Lania’s desk" width={1672} height={941} priority className="w-full"/>
           <div className="absolute inset-x-0 top-0 bg-gradient-to-b from-black/80 to-transparent p-[4%] pb-[9%] text-white">
-            <a href="/visit" className="text-sm text-amber-100">← The salon</a>
+            <SalonLink className="text-sm text-amber-200" />
             <p className="mt-2 font-serif text-3xl sm:text-6xl">Something There Is</p>
           </div>
           {[

@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
+import type { HouseClock } from "./HouseClock";
+import { useState } from "react";
 import "./grounds.css";
 
 // Out back, behind the stoep: the setting of the old gatherings, drawn as a
@@ -112,12 +113,9 @@ const spots = Array.from({ length: 22 }, (_, i) => ({
 const pin =
   "grounds-pin absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border border-[#ffdfa2] bg-[#120922eb] px-3 py-2 text-sm text-white hover:bg-[#3b1d2e] focus-visible:outline focus-visible:outline-4";
 
-export default function Grounds() {
-  const [phase, setPhase] = useState<Phase>("day");
+export default function Grounds({ clock }: { clock: HouseClock }) {
+  const phase: Phase = clock.hour === "fire" ? "night" : clock.hour === "dawn" ? "dawn" : "day";
   const [watching, watch] = useState(false);
-  useEffect(() => {
-    if (location.hash === "#late") setPhase("night");
-  }, []);
   const current = phases.find((p) => p.id === phase)!;
 
   return (
@@ -153,12 +151,13 @@ export default function Grounds() {
                 role="radio"
                 aria-checked={phase === p.id}
                 className="rounded-full border border-orange-200/50 px-4 py-2 text-sm aria-checked:bg-orange-200 aria-checked:text-black"
-                onClick={() => setPhase(p.id)}
+                onClick={() => clock.choose(p.id === "night" ? "fire" : p.id === "day" ? "noon" : "dawn")}
               >
                 {p.label}
               </button>
             ))}
           </div>
+          {clock.control}
         </header>
 
         <div className="grounds-stage">
@@ -509,7 +508,7 @@ export default function Grounds() {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-4 px-[5%] pb-7 pt-4">
-          <p aria-live="polite" className="max-w-3xl font-serif text-xl sm:text-3xl">
+          <p aria-live="off" className="max-w-3xl font-serif text-xl sm:text-3xl">
             {current.line}
           </p>
           <button

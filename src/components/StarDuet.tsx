@@ -1,4 +1,5 @@
 "use client";
+import SalonLink from "@/components/SalonLink";
 import { useEffect, useRef, useState } from "react";
 const pitches = [659.25, 587.33, 493.88, 440, 392, 329.63, 293.66, 246.94];
 const seed = "07352461";
@@ -96,9 +97,7 @@ export default function StarDuet() {
       }}
     >
       <div>
-        <a href="/visit" className="text-sm text-amber-200">
-          ← The salon
-        </a>
+        <SalonLink className="text-sm text-amber-200" />
         <h2 className="mt-5 font-serif text-5xl text-orange-100">
           A duet in the dark
         </h2>
