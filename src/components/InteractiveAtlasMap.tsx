@@ -1,5 +1,6 @@
 'use client'
 
+import Butterfly from './Butterfly'
 import HouseArrow from '@/components/HouseArrow'
 
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
@@ -53,6 +54,7 @@ export default function InteractiveAtlasMap({ doors }: { doors: AtlasDoor[]; imm
     <DepthScene className="atlas-stage">
       <div className="atlas-motes" aria-hidden="true">{motes.map((m, i) => <span key={i} style={{ left: `${m.x}%`, top: `${m.y}%`, width: m.s, height: m.s, animationDelay: `${m.delay}s` }} />)}</div>
       <div className="atlas-art" aria-label="Interactive map of the Khayali house">
+        <Butterfly/>
         <img src="/images/atlas/khayali-atlas-house.webp" alt="An illuminated map-house with many doors and paths" fetchPriority="high" />
         <div className="atlas-room-light" style={{ left: `${positions[active].x}%`, top: `${positions[active].y}%` }} />
         <svg className="atlas-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d={`M 41 85 Q 48 65 ${positions[active].x} ${positions[active].y}`} fill="none" stroke="currentColor" strokeWidth=".15" strokeDasharray=".5 .7" /></svg>

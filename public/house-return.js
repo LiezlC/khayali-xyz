@@ -97,7 +97,40 @@
   const lit = link('/lantern-room', '✦ ' + trail.rooms.length + ' lit · ' + trail.sigils.length + '/' + TOTAL, '#93a7a4');
   lit.title = trail.sigils.length >= OPEN_AT ? 'A hidden door is open' : 'Lanterns lit and sigils found';
   if (trail.sigils.length >= OPEN_AT) lit.style.color = '#ffe39a';
-  bar.append(brand, link(home.href, '← ' + home.label, '#9ce4d7'), next, link(ask.href, ask.label + (ask.external ? ' ↗' : ''), '#e8bd73', ask.external), lit, close);
-  const mount = () => document.body.appendChild(bar);
+  const sheet = document.createElement('link');
+  sheet.rel = 'stylesheet';
+  sheet.href = '/house-flight.css';
+  document.head.appendChild(sheet);
+  const visitor = document.createElement('div');
+  visitor.className = 'kh-roamer';
+  visitor.style.setProperty('--kh-phase', '-' + (Date.now() % 29000) + 'ms');
+  visitor.setAttribute('aria-hidden', 'true');
+  visitor.appendChild(document.createElement('span'));
+  const motion = document.createElement('button');
+  motion.type = 'button';
+  motion.style.cssText = style + 'color:#e8bd73';
+  const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const key = 'khayali-motion-v1';
+  function syncFlight() {
+    let paused = false;
+    try { paused = localStorage.getItem(key) === 'paused'; } catch {}
+    motion.style.display = preference.matches ? 'none' : 'inline-flex';
+    setFlight(paused || preference.matches);
+  }
+  function setFlight(paused) {
+    visitor.hidden = paused;
+    motion.textContent = paused ? 'Resume flight' : 'Pause flight';
+  }
+  motion.addEventListener('click', () => {
+    setFlight(!visitor.hidden);
+    try { localStorage.setItem(key, visitor.hidden ? 'paused' : 'playing'); } catch {}
+  });
+  syncFlight();
+  preference.addEventListener('change', syncFlight);
+  window.addEventListener('storage', syncFlight);
+  window.addEventListener('pageshow', syncFlight);
+  close.addEventListener('click', () => visitor.remove());
+  bar.append(brand, link(home.href, '← ' + home.label, '#9ce4d7'), next, link(ask.href, ask.label + (ask.external ? ' ↗' : ''), '#e8bd73', ask.external), lit, motion, close);
+  const mount = () => document.body.append(bar, visitor);
   document.body ? mount() : document.addEventListener('DOMContentLoaded', mount);
 })();

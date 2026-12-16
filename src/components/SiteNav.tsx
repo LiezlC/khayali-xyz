@@ -1,7 +1,8 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Menu, X } from 'lucide-react'
+import { useImmersion } from './Immersion'
+import { Menu, X, Pause, Play } from 'lucide-react'
 
 /**
  * Site navigation.
@@ -56,10 +57,12 @@ export default function SiteNav() {
     }
   }, [open])
 
+  const { paused, reduced, toggle } = useImmersion()
   return (
     <header className="border-b border-gray-800 relative z-40">
       <nav className="container h-24 flex items-center" aria-label="Main navigation">
         <div className="flex w-full items-center justify-between">
+          <div className="flex items-center gap-1">
           <a
             href="/"
             className="font-serif text-2xl lowercase tracking-tight text-[var(--cream-bright)] hover:text-white transition-colors"
@@ -68,6 +71,10 @@ export default function SiteNav() {
             khayali
           </a>
 
+          {!reduced && <button type="button" onClick={toggle} className="grid h-10 w-9 place-items-center rounded-full text-amber-200 hover:bg-white/10" aria-label={paused?'Resume motion':'Pause motion'} title={paused?'Resume motion':'Pause motion'}>
+            {paused ? <Play size={15}/> : <Pause size={15}/>}
+          </button>}
+          </div>
           {/* Desktop links — the full row only fits from xl up */}
           <div className="hidden xl:flex items-center space-x-5">
             {primaryLinks.map((l) => (

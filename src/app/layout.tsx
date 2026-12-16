@@ -100,6 +100,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${display.variable} ${body.variable}`}>
       <head>
+        <link rel="stylesheet" href="/house-flight.css" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -113,8 +114,11 @@ export default function RootLayout({
         >
           Skip to main content
         </a>
-        <SiteNav />
-        <main id="main-content"><ImmersionProvider>{children}<Threshold /><SigilSpot /></ImmersionProvider></main>
+        <ImmersionProvider>
+          <SiteNav />
+          <main id="main-content">{children}<Threshold /><SigilSpot /></main>
+          <div aria-hidden="true" className="kh-roamer"><span /></div>
+        </ImmersionProvider>
         <Analytics />
         <footer className="border-t border-gray-800 mt-24" aria-label="Site footer">
           <div className="container py-16">

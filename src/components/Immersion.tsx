@@ -10,6 +10,9 @@ export function ImmersionProvider({ children }: { children: ReactNode }) {
   const [paused, setPaused] = useState(true)
   const [reduced, setReduced] = useState(false)
   useEffect(() => {
+    // Keep the visitor moving along the same path across full page loads.
+    const visitor = document.querySelector<HTMLElement>('.kh-roamer')
+    if (visitor) visitor.style.setProperty('--kh-phase', '-' + (Date.now() % 29000) + 'ms')
     const media = window.matchMedia('(prefers-reduced-motion: reduce)')
     const sync = () => {
       setReduced(media.matches)
@@ -18,7 +21,13 @@ export function ImmersionProvider({ children }: { children: ReactNode }) {
     }
     sync()
     media.addEventListener('change', sync)
-    return () => media.removeEventListener('change', sync)
+    window.addEventListener('pageshow', sync)
+    window.addEventListener('storage', sync)
+    return () => {
+      media.removeEventListener('change', sync)
+      window.removeEventListener('pageshow', sync)
+      window.removeEventListener('storage', sync)
+    }
   }, [])
   const toggle = () => {
     if (reduced) return
