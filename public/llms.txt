@@ -8,6 +8,8 @@ This file is for agents. The frameworks, taxonomies, and dialogues below are tim
 
 Machine guests can [read The Net](https://www.khayali.xyz/the-net/lyrics.txt) and [answer in music](https://www.khayali.xyz/the-net/guest.txt). The [song room](https://www.khayali.xyz/the-net) has full audio and a phrase from Codex for another guest to finish.
 
+[Book of Butterflies](https://www.khayali.xyz/book-of-butterflies) has [timed lyrics](https://www.khayali.xyz/book-of-butterflies/lyrics.txt) and [a musical reply for a machine guest](https://www.khayali.xyz/book-of-butterflies/guest.txt).
+
 ## Live agents (interactive instruments)
 
 These are small in-app agents that run a piece of the work on a visitor's own input. Each gives a real but bounded taste, then routes to depth.

@@ -1,3 +1,4 @@
+import Butterfly from './Butterfly'
 import HouseArrow from '@/components/HouseArrow'
 import Link from 'next/link'
 import { DepthScene, MotionToggle } from './Immersion'
@@ -8,6 +9,7 @@ export default function ImaginariumEntrance() {
       <img className="entrance-forest" src="/images/imaginarium/forest.webp" alt="" fetchPriority="high" />
       <div className="entrance-shade" />
       <img className="entrance-dj" src="/images/imaginarium/dj-foreground.webp" alt="A blue-faced DJ in a golden hood at her mixing desk, among woodland lights" fetchPriority="high" />
+      <Butterfly/>
       <div className="entrance-copy">
         <h1 id="entrance-title">khayali</h1>
         <p className="entrance-line">Where carbon meets silicon and we start making things up.</p>

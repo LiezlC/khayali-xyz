@@ -1,0 +1,133 @@
+.sky {
+  position: absolute;
+  inset: 6% 5% 15% 49%;
+  pointer-events: none;
+  z-index: 2;
+  display: block;
+}
+.low {
+  inset: auto 9% 5px 4%;
+  height: 44px;
+}
+.flight {
+  position: absolute;
+  display: block;
+  width: clamp(54px, 6vw, 94px);
+  aspect-ratio: 320/174;
+  left: 7%;
+  top: 17%;
+  animation: soar 17s ease-in-out infinite;
+  filter: drop-shadow(0 3px 5px #0009) saturate(1.65) brightness(1.24);
+}
+.low .flight {
+  width: 64px;
+  animation-duration: 13s;
+}
+.body {
+  position: absolute;
+  inset: 0;
+  display: block;
+  perspective: 180px;
+  transform-style: preserve-3d;
+}
+.body i {
+  position: absolute;
+  inset: 0 50% 0 0;
+  transform-origin: 100% center;
+  background: url(/book-of-butterflies/visitor.webp) left center/200% 100%
+    no-repeat;
+  animation: beat 0.39s ease-in-out infinite alternate;
+}
+.body i + i {
+  inset: 0 0 0 50%;
+  background-position: right center;
+  transform-origin: 0 center;
+  animation-name: rightBeat;
+}
+@keyframes beat {
+  from {
+    transform: rotateY(-12deg);
+  }
+  to {
+    transform: rotateY(72deg);
+    filter: brightness(1.4);
+  }
+}
+@keyframes rightBeat {
+  from {
+    transform: rotateY(10deg);
+  }
+  to {
+    transform: rotateY(-67deg);
+    filter: brightness(1.35);
+  }
+}
+@keyframes soar {
+  0%,
+  100% {
+    left: 7%;
+    top: 17%;
+    transform: translate(-50%, -50%) rotate(61deg) scale(0.78);
+  }
+  18% {
+    left: 46%;
+    top: 42%;
+    transform: translate(-50%, -50%) rotate(108deg) scale(0.56);
+  }
+  33% {
+    left: 82%;
+    top: 22%;
+    transform: translate(-50%, -50%) rotate(35deg) scale(0.9);
+  }
+  45% {
+    left: 93%;
+    top: 10%;
+    transform: translate(-50%, -50%) rotate(-38deg) scale(0.65);
+  }
+  68% {
+    left: 57%;
+    top: 84%;
+    transform: translate(-50%, -50%) rotate(-126deg) scale(1.15);
+  }
+  86% {
+    left: 15%;
+    top: 53%;
+    transform: translate(-50%, -50%) rotate(-53deg) scale(0.94);
+  }
+}
+.sky.low .flight {
+  top: 50%;
+  animation-name: skim;
+}
+@keyframes skim {
+  0%,
+  100% {
+    left: 6%;
+    transform: translate(-50%, -50%) rotate(80deg) scale(0.6);
+  }
+  45% {
+    left: 94%;
+    transform: translate(-50%, -50%) rotate(82deg) scale(0.74);
+  }
+  52% {
+    left: 94%;
+    transform: translate(-50%, -50%) rotate(-75deg) scale(0.64);
+  }
+  94% {
+    left: 6%;
+    transform: translate(-50%, -50%) rotate(-93deg) scale(0.58);
+  }
+}
+:global([data-motion="paused"]) .sky * {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky * {
+    animation-play-state: paused;
+  }
+}
+@media (max-width: 700px) {
+  .sky:not(.low) {
+    inset: 52% 8% 16% 9%;
+  }
+}

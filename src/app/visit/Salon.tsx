@@ -1,7 +1,8 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
-import { MotionToggle, useImmersion } from "@/components/Immersion";
+import { MotionToggle } from "@/components/Immersion";
 import "./salon.css";
+import Butterfly from "@/components/Butterfly";
 import Stoep from "./Stoep";
 
 const rooms = [
@@ -65,11 +66,8 @@ export default function Salon() {
   const [i, pick] = useState(0),
     [lit, setLit] = useState<string[]>([]),
     [note, write] = useState("");
-  const modal = useRef<HTMLDialogElement>(null),
-    fly = useRef<SVGGElement>(null),
-    wings = useRef<SVGPathElement>(null);
-  const { paused } = useImmersion();
-  const [x, y, name, title, body, action, url] = rooms[i];
+  const modal = useRef<HTMLDialogElement>(null);
+  const [, , name, title, body, action, url] = rooms[i];
   useEffect(() => {
     function read() {
       try {
@@ -83,34 +81,6 @@ export default function Salon() {
     window.addEventListener("hashchange", read);
     return () => window.removeEventListener("hashchange", read);
   }, []);
-  useEffect(() => {
-    let id = 0,
-      last = 0,
-      t = 0;
-    function frame(now: number) {
-      if (now - last > 30 || !now) {
-        t += Math.min(0.06, (now - last) / 1000);
-        last = now;
-        fly.current?.setAttribute(
-          "transform",
-          "translate(" +
-            (x * 9.4 + 68 * Math.cos(t)) +
-            "," +
-            (y * 5.28 + 36 * Math.sin(2 * t)) +
-            ") rotate(" +
-            28 * Math.sin(2 * t) +
-            ")",
-        );
-        wings.current?.setAttribute(
-          "transform",
-          "scale(" + (0.65 + 0.34 * Math.cos(t * 13)) + " 1)",
-        );
-      }
-      if (!paused) id = requestAnimationFrame(frame);
-    }
-    frame(0);
-    return () => cancelAnimationFrame(id);
-  }, [x, y, paused]);
   function choose(j: number) {
     location.hash = rooms[j][6];
     pick(j);
@@ -144,15 +114,8 @@ export default function Salon() {
                     opacity={0.2 + (j % 6) * 0.12}
                   />
                 ))}
-                <g ref={fly} style={{ filter: "drop-shadow(0 0 6px cyan)" }}>
-                  <path
-                    ref={wings}
-                    fill="#62dce9"
-                    stroke="#ffe1aa"
-                    d="M0 0C6 -11 23 -18 11 0Q17 14 0 2Q-17 14 -11 0C-23 -18 -6 -11 0 0"
-                  />
-                </g>
               </svg>
+              <Butterfly />
               {rooms.map(([a, b, n, , , , path], j) => (
                 <button
                   key={path}
