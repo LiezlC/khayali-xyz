@@ -67,6 +67,11 @@ export default function ListeningRoom({ latest }: { latest: Song[] }) {
   useEffect(() => {
     function route() {
       const key = location.hash.slice(1);
+      if (key === "something-there-is") {
+        setTab("Stories");
+        show(sets.find(j=>j.id==="PLP8Mh_hQ5ZTI"));
+        return;
+      }
       const next = tabs.find((t) => hash(t) === key);
       if (next) {
         setTab(next);
@@ -378,6 +383,7 @@ export default function ListeningRoom({ latest }: { latest: Song[] }) {
               Open on YouTube <ExternalLink size={15} />
             </a>
           </div>
+          {journey?.id==="PLP8Mh_hQ5ZTI" && <a href="/something-there-is">← Back to Lania’s flat</a>}
           {journey && phases(journey)}
           {related.length > 0 && (
             <div className={s.related}>

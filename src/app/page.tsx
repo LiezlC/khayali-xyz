@@ -61,7 +61,7 @@ export default function HomePage() {
       <section id="something-there-is" aria-labelledby="novel-title" className="border-t border-teal-400/20 bg-gray-900 py-12">
         <div className="container mx-auto px-4">
           <a
-            href="https://www.amazon.com/dp/B0HQNZN4GR"
+            href="/something-there-is"
             className="group mx-auto flex max-w-4xl flex-col items-start gap-6 rounded-sm border border-teal-400/30 bg-teal-950/20 p-6 transition-colors hover:border-teal-300/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-300 sm:flex-row sm:items-center sm:gap-8 sm:p-8"
           >
             <Image
@@ -80,7 +80,7 @@ export default function HomePage() {
                 On a farm two hours east, something wakes in the pumps.
               </p>
               <span className="font-semibold text-teal-200 group-hover:underline">
-                Read a sample on Amazon <span aria-hidden="true">↗</span>
+                Enter Lania’s flat <span aria-hidden="true">→</span>
               </span>
             </div>
           </a>

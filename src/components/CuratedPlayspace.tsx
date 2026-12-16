@@ -1,5 +1,7 @@
 'use client'
 
+import {useEffect,useState} from 'react'
+import StarDuet from './StarDuet'
 import PortalPreview from './PortalPreview'
 import { MotionToggle } from './Immersion'
 
@@ -39,10 +41,42 @@ function Frame({work,large=false,className=''}:{work:Work;large?:boolean;classNa
   </a>
 }
 
+const cabinetKey='kh-cabinet-v1'
+const slug=(w:Work)=>w.image.split('/').pop()!.split('.')[0]
+const findWork=(id:string)=>works.find(w=>slug(w)===id)
 export default function CuratedPlayspace(){
+  const [saved,setSaved]=useState<string[]>([])
+  const [shared,setShared]=useState<string[]>([])
+  const [status,setStatus]=useState('')
+  const [fallback,setFallback]=useState('')
+  useEffect(()=>{
+    const ids=new URLSearchParams(location.search).get('trail')
+    if(ids)setShared(Array.from(new Set(ids.split(',').filter(findWork))))
+    try{setSaved((localStorage.getItem(cabinetKey)||'').split(',').filter(findWork))}catch{}
+  },[])
+  function toggle(id:string){
+    const next=saved.includes(id)?saved.filter(x=>x!==id):[...saved,id]
+    setSaved(next);setStatus('');setFallback('')
+    try{localStorage.setItem(cabinetKey,next.join(','))}catch{setStatus('Kept for this visit only.')}
+  }
+  async function copyTrail(){
+    const url=location.origin+'/playspace?trail='+saved.join(',')+'#cabinet'
+    try{await navigator.clipboard.writeText(url);setStatus('Trail copied. Your stars stay here.')}catch{setFallback(url)}
+  }
+  function trail(ids:string[]){
+    return <ol className="flex flex-wrap gap-3 py-4">{ids.map((id,i)=>{
+      const work=findWork(id)!
+      return <li key={id}><a href={work.path} target="_blank" rel="noopener noreferrer" className="block rounded-full border border-amber-200/40 px-4 py-2 text-sm text-amber-100 hover:bg-white/10">{i+1}. {work.title} ↗</a></li>
+    })}</ol>
+  }
   return <div className="playspace-v3 min-h-screen overflow-hidden bg-[#030914] text-white">
     <div className="pointer-events-none fixed inset-0 opacity-30 bg-[radial-gradient(circle_at_80%_10%,rgba(113,45,115,.18),transparent_34%),radial-gradient(circle_at_10%_46%,rgba(188,115,45,.08),transparent_25%)]"/>
 
+    <StarDuet/>
+    <nav aria-label="Playspace shortcuts" className="relative flex flex-wrap justify-center gap-6 border-b border-amber-200/20 py-4 text-sm text-amber-100">
+      <a href="#cabinet">Curiosity cabinet · {saved.length} ★</a>
+      <a href="/playspace/night-garden">Night Garden →</a>
+    </nav>
     <section className="relative border-b border-amber-500/20 px-5 py-10 lg:px-[3vw] lg:py-12">
       <div className="mx-auto grid min-w-0 w-full gap-5 lg:grid-cols-[.58fr_1.38fr_.76fr] lg:items-stretch">
         <header className="relative flex flex-col justify-center py-9 lg:pr-10">
@@ -61,8 +95,19 @@ export default function CuratedPlayspace(){
 
     <section className="relative border-b border-amber-500/20 px-5 py-10 lg:px-[3vw]">
       <div className="mx-auto grid w-full gap-10 lg:grid-cols-[clamp(220px,17vw,340px)_1fr]">
-        <header><h2 className="font-serif text-5xl leading-[.95] text-[#eadbc7]">The foreground<br/>collection</h2><p className="mt-6 text-sm leading-relaxed text-gray-400">Fourteen selected works.<br/>Interactive pieces for night hours<br/>and curious minds.</p><div className="mt-8 h-px w-14 bg-amber-400/70"/></header>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] auto-rows-[clamp(12rem,15vw,16rem)] gap-3">{works.map(work=><Frame key={work.title} work={work} className="min-h-0"/>)}</div>
+        <header id="cabinet" className="scroll-mt-44">
+          <h2 className="font-serif text-4xl text-orange-100">The curiosity cabinet</h2>
+          <p className="mt-4 leading-relaxed text-slate-300">Star a few favorites in the order you’d like someone to play them. Your collection stays in this browser.</p>
+          {shared.length>0&&<><h3 className="mt-6 text-teal-200">A trail left for you</h3>{trail(shared)}</>}
+          {saved.length>0&&<><h3 className="mt-6 text-teal-200">Your trail</h3>{trail(saved)}<button onClick={copyTrail} className="rounded-full bg-orange-200 px-5 py-3 text-sm font-bold text-black">Copy trail link</button></>}
+          <p role="status" className="mt-2 text-sm text-teal-200">{status}</p>
+          {fallback&&<input className="w-full text-black" aria-label="Trail link" readOnly onFocus={e=>e.target.select()} value={fallback}/>}
+        </header>
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] auto-rows-[clamp(12rem,15vw,16rem)] gap-3">{works.map(work=>{
+          const id=slug(work),active=saved.includes(id)
+          return <div key={id} className="relative min-w-0"><Frame work={work} className="block h-full min-h-0"/>
+          <button aria-label={'Save '+work.title} aria-pressed={active} onClick={()=>toggle(id)} className="absolute right-2 top-2 z-10 h-11 w-11 rounded-full border border-amber-100/50 bg-black/80 text-2xl text-amber-200 hover:bg-teal-900">{active?'★':'☆'}</button></div>
+        })}</div>
       </div>
     </section>
 
