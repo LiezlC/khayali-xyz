@@ -75,6 +75,23 @@
     9: { name: "Night drop", note: "stars come out", color: "#6a6cff", form: "drop", size: 18 },
     berry: { name: "Berry", note: "", color: "#d62246" },
   };
+  // Each landscape has favorites. Pi still picks the digit; in some landscapes
+  // a digit that wouldn't belong there turns into one that does. Landscapes
+  // follow flights.js: Honey Bay, the Firefly Wood, Amethyst Hollow, the
+  // Southern Lights, First Light.
+  var HOME = [
+    { 6: 2, 9: 2 },   // Honey Bay: honeysuckle along the warm shore, no night things
+    { 1: 6, 4: 6 },   // The Firefly Wood: fireflies wherever they can be
+    { 2: 0, 4: 5 },   // Amethyst Hollow: moon drops and violet among the crystals
+    { 2: 9, 4: 8 },   // The Southern Lights: night drops and shimmering twins
+    { 6: 1, 9: 3 },   // First Light: roses and berry blossoms at dawn
+  ];
+  var FAVORITE = [2, 6, 5, 9, 3]; // each landscape's own surprise comes in fuller
+  function lasts(kind, seconds) { return FAVORITE[level] === kind ? seconds * 1.5 : seconds; }
+  function kindFor(d) {
+    var h = HOME[level] || {};
+    return h[d] !== undefined ? h[d] : d;
+  }
   function isDrop(kind) { return kind === 0 || kind === 1 || kind === 4 || kind === 5 || kind === 7 || kind === 8 || kind === 9; }
 
   // ---- Styles -------------------------------------------------------------
@@ -233,8 +250,9 @@
         items.push({ el: tel, x: tx, y: tyi, r: 7.5, kind: kindDigit, second: i === 1 });
       }
     } else if (k.form === "fireflies") {
-      for (var f = 0; f < 6; f++) {
-        var fx = cx - 50 + f * 26, fy = reachY(p.y - 60 - ((f * 37) % 80));
+      var many = FAVORITE[level] === 6 ? 10 : 6;
+      for (var f = 0; f < many; f++) {
+        var fx = cx - 50 + f * (many > 6 ? 18 : 26), fy = reachY(p.y - 60 - ((f * 37) % 80));
         var fel = document.createElement("div");
         fel.className = "pi-firefly";
         fel.style.background = k.color;
@@ -342,11 +360,11 @@
         break;
       case 2:
         ring(0, 0, 0.6); ring(2, 0.1, 0.5); ring(4, 0.2, 0.5);
-        timed("petals", 4, function () { petalsOn = true; }, function () { petalsOn = false; });
+        timed("petals", lasts(2, 4), function () { petalsOn = true; }, function () { petalsOn = false; });
         break;
       case 3: {
         ring(4, 0, 0.5);
-        var n = 3 + (seen[seen.length - 1] % 3);
+        var n = 3 + (seen[seen.length - 1] % 3) + (FAVORITE[level] === 3 ? 2 : 0);
         for (var b = 0; b < n; b++) {
           var berry = dropEl("#d62246", 11);
           var bxp = bx + (b - n / 2) * 26 + 30, byp = by - 60 - b * 18;
@@ -356,13 +374,13 @@
         break;
       }
       case 4:
-        timed("amber", 8, function () { setFilter("amber", "sepia(.55) saturate(1.6) hue-rotate(-15deg)"); }, function () { setFilter("amber", null); });
+        timed("amber", lasts(4, 8), function () { setFilter("amber", "sepia(.55) saturate(1.6) hue-rotate(-15deg)"); }, function () { setFilter("amber", null); });
         break;
       case 5:
-        timed("light", 5, function () {}, function () { gravity = G0; });
+        timed("light", lasts(5, 5), function () {}, function () { gravity = G0; });
         break;
       case 6:
-        ring(7 + (it.n || 0), 0, 0.35);
+        ring(7 + ((it.n || 0) % 6), 0, 0.35);
         break;
       case 7: {
         // A ring of light and a run up the scale.
@@ -382,12 +400,12 @@
         break;
       }
       case 9:
-        timed("night", 8,
+        timed("night", lasts(9, 8),
           function () { stars.style.opacity = "1"; setFilter("night", "brightness(.5) saturate(.8) hue-rotate(200deg)"); },
           function () { stars.style.opacity = "0"; setFilter("night", null); });
         break;
       case "berry":
-        ring(3 + (it.n || 0), 0, 0.4);
+        ring(3 + ((it.n || 0) % 6), 0, 0.4);
         break;
     }
   }
@@ -401,7 +419,7 @@
     if (!gameRunning) return; // the first screenful is laid down before play
     sincePlatform++;
     if (sincePlatform >= waitFor) {
-      var kindDigit = digit();
+      var kindDigit = kindFor(digit());
       var p = platforms[platforms.length - 1];
       if (p) spawn(kindDigit, p);
       showDigits(kindDigit);
@@ -496,9 +514,11 @@
     spawn: spawn,
     get waitFor() { return waitFor; },
     get sincePlatform() { return sincePlatform; },
+    HOME: HOME,
+    kindFor: kindFor,
   };
 
   if (window.KHAYALI_GAME_HELP && window.KHAYALI_GAME_HELP.steps) {
-    window.KHAYALI_GAME_HELP.steps.push("Now and then something else turns up: colored drops, honeysuckle, berry blossoms, fireflies. The digits of pi decide when and what. Colored drops count like dewdrops.");
+    window.KHAYALI_GAME_HELP.steps.push("Now and then something else turns up: colored drops, honeysuckle, berry blossoms, fireflies. The digits of pi decide when and what, and each landscape has its favorites. Colored drops count like dewdrops.");
   }
 })();
