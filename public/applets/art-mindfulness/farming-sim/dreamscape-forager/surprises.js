@@ -52,12 +52,31 @@
   }
   var nextDigit = makeDigits();
   var seen = [];
+  // Other scripts can listen for digits, catches and misses (see keepsakes.js).
+  var hooks = { digit: [], collect: [], miss: [] };
+  function emit(name, a, b) {
+    var out;
+    for (var i = 0; i < hooks[name].length; i++) {
+      try { var r = hooks[name][i](a, b); if (r !== undefined) out = r; } catch (e) { /* a listener's trouble stays its own */ }
+    }
+    return out;
+  }
+  // Pi picks up where the last visit left off, so the far digits stay within reach.
+  var POS_KEY = "kh-forager-pi-v1";
+  function savePos() { try { localStorage.setItem(POS_KEY, String(seen.length)); } catch (e) {} }
+  try {
+    var resume = Math.min(3000, parseInt(localStorage.getItem(POS_KEY), 10) || 0);
+    for (var rs = 0; rs < resume; rs++) seen.push(nextDigit());
+  } catch (e) {}
   function digit() {
     var d = nextDigit();
     seen.push(d);
+    savePos();
+    emit("digit", d, seen.length - 1);
     return d;
   }
 
+  var api = (window.piSurprises = { voice: false });
   var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var STEPS = 60; // the game steps sixty times a second
 
@@ -280,7 +299,7 @@
     playSound("collect");
     updateFlight();
     if (score % 100 === 0) beginMigration();
-    speed = 3 + level * 0.12;
+    speed = baseSpeed();
   }
 
   function burst(x, y, color, count) {
@@ -298,10 +317,10 @@
     }
   }
 
-  function label(x, y, k) {
+  function label(x, y, k, fresh) {
     var el = document.createElement("div");
     el.className = "pi-label";
-    el.innerHTML = k.name + (k.note ? "<small>" + k.note + "</small>" : "");
+    el.innerHTML = k.name + (k.note ? "<small>" + k.note + "</small>" : "") + (fresh ? "<small>new in your journal</small>" : "");
     el.style.left = x + "px";
     el.style.top = (y < 150 ? y + 70 : y) + "px";
     el.style.color = k.color;
@@ -341,14 +360,22 @@
     it.el.style.transform = "scale(1.8)";
     it.el.style.opacity = "0";
     setTimeout(function () { it.el.remove(); }, 260);
+    if (it.rain) {
+      // Rain from the Feynman point: a dewdrop in party colors, nothing more.
+      burst(bx, by, k.color, 6);
+      countDrop(bx, by);
+      emit("collect", it);
+      return;
+    }
     burst(bx, by, k.color, it.kind === 6 || it.kind === "berry" ? 5 : 14);
-    if (it.kind !== "berry" && !(it.kind === 6 && it.n) && !(it.kind === 8 && it.second)) label(bx, by - 18, k);
+    var fresh = emit("collect", it);
+    if (it.kind !== "berry" && !(it.kind === 6 && it.n) && !(it.kind === 8 && it.second)) label(bx, by - 18, k, fresh);
     if (isDrop(it.kind)) countDrop(bx, by);
 
     switch (it.kind) {
       case 0: {
         // Half speed for five seconds while the next five digits of pi play.
-        timed("slow", 5, function () {}, function () { speed = 3 + level * 0.12; });
+        timed("slow", 5, function () {}, function () { speed = baseSpeed(); });
         var tune = [];
         for (var i = 0; i < 5; i++) tune.push(digit());
         for (var j = 0; j < tune.length; j++) ring(tune[j], 0.45 + j * 0.34, 0.55);
@@ -380,7 +407,7 @@
         timed("light", lasts(5, 5), function () {}, function () { gravity = G0; });
         break;
       case 6:
-        ring(7 + ((it.n || 0) % 6), 0, 0.35);
+        if (!api.voice) ring(7 + ((it.n || 0) % 6), 0, 0.35);
         break;
       case 7: {
         // A ring of light and a run up the scale.
@@ -402,10 +429,10 @@
       case 9:
         timed("night", lasts(9, 8),
           function () { stars.style.opacity = "1"; setFilter("night", "brightness(.5) saturate(.8) hue-rotate(200deg)"); },
-          function () { stars.style.opacity = "0"; setFilter("night", null); });
+          function () { if (!active("feynman")) stars.style.opacity = "0"; setFilter("night", null); });
         break;
       case "berry":
-        ring(3 + ((it.n || 0) % 6), 0, 0.4);
+        if (!api.voice) ring(3 + ((it.n || 0) % 6), 0, 0.4);
         break;
     }
   }
@@ -432,9 +459,10 @@
   var frame = 0;
   var originalStep = window.step;
   window.step = function () {
-    var base = 3 + level * 0.12;
+    var base = baseSpeed();
     if (active("slow")) speed = base * 0.5;
-    gravity = active("light") ? G0 * 0.45 : G0;
+    // A held press lightens the climb (see keepsakes.js).
+    gravity = (active("light") ? G0 * 0.45 : G0) * (typeof window.liftFactor === "function" ? window.liftFactor() : 1);
     originalStep();
     afterStep();
   };
@@ -473,6 +501,7 @@
         if (it.x < -150 || it.y > innerHeight + 60) {
           it.el.remove();
           items.splice(i, 1);
+          emit("miss", it);
           continue;
         }
         it.el.style.left = it.x + "px";
@@ -507,16 +536,35 @@
     }
   }
 
-  window.piSurprises = {
-    KINDS: KINDS,
-    seen: seen,
-    items: items,
-    spawn: spawn,
-    get waitFor() { return waitFor; },
-    get sincePlatform() { return sincePlatform; },
-    HOME: HOME,
-    kindFor: kindFor,
-  };
+  // A colored drop that falls from the top of the screen.
+  function rain(kindDigit, x, y) {
+    var k = KINDS[kindDigit];
+    var el = addEl(x, y, dropEl(k.color, 14));
+    items.push({ el: el, x: x, y: y, r: 7, kind: kindDigit, vy: 0.4, rain: true });
+  }
+
+  api.KINDS = KINDS;
+  api.seen = seen;
+  api.items = items;
+  api.spawn = spawn;
+  api.rain = rain;
+  api.HOME = HOME;
+  api.FAVORITE = FAVORITE;
+  api.kindFor = kindFor;
+  api.isDrop = isDrop;
+  api.on = function (name, fn) { hooks[name].push(fn); };
+  api.ring = ring;
+  api.noteFreq = noteFreq;
+  api.burst = burst;
+  api.timed = timed;
+  api.active = active;
+  api.setFilter = setFilter;
+  api.stars = stars;
+  api.dropEl = dropEl;
+  api.honeysuckleSvg = honeysuckleSvg;
+  api.blossomSvg = blossomSvg;
+  Object.defineProperty(api, "waitFor", { get: function () { return waitFor; } });
+  Object.defineProperty(api, "sincePlatform", { get: function () { return sincePlatform; } });
 
   if (window.KHAYALI_GAME_HELP && window.KHAYALI_GAME_HELP.steps) {
     window.KHAYALI_GAME_HELP.steps.push("Now and then something else turns up: colored drops, honeysuckle, berry blossoms, fireflies. The digits of pi decide when and what, and each landscape has its favorites. Colored drops count like dewdrops.");

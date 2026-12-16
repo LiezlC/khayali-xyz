@@ -225,13 +225,13 @@
         #progress{color:#ffdc92;margin-right:8px}
         #arrival{position:absolute;top:28%;width:100%;text-align:center;font:clamp(26px,5vw,64px) Georgia;color:#fff5db;text-shadow:0 2px 16px #120e27;pointer-events:none;z-index:90;transition:opacity .5s}
         #flight-controls{position:absolute;z-index:102;right:12px;top:12px;display:grid;gap:4px}
-        #flight-controls button,#tuning{background:#150e28bd;border:1px solid #ffffff66;color:white;border-radius:23px;padding:9px 14px;cursor:pointer}
-        #tuning{max-width:125px;padding:7px 6px;font-size:12px;background:#21162f}
+        #flight-controls button,#tuning,#pace{background:#150e28bd;border:1px solid #ffffff66;color:white;border-radius:23px;padding:9px 14px;cursor:pointer}
+        #tuning,#pace{max-width:125px;padding:7px 6px;font-size:12px;background:#21162f}
         body.quiet #score-display,body.quiet #progress,body.quiet #pitches,body.quiet #arrival{display:none}
         body.quiet #ui-layer{background:transparent}
         body.quiet #zone{font-style:italic}
         #pitches{font-size:12px;color:#ffe5ae;margin-top:5px;white-space:pre}
-        @media(max-width:365px){#ui-layer{left:5px;padding:8px}#flight-controls{right:5px}#tuning{max-width:100px}#zone{font-size:14px}}
+        @media(max-width:365px){#ui-layer{left:5px;padding:8px}#flight-controls{right:5px}#tuning,#pace{max-width:100px}#zone{font-size:14px}}
         #instructions{bottom:22%;color:white;text-shadow:0 1px 5px black}
         .platform{background:radial-gradient(ellipse at 40% 0%,var(--moss),#20324e 90%);border-top:3px solid var(--moss)}
         #bird{filter:drop-shadow(0 0 5px #fff6bc)}
@@ -281,6 +281,13 @@
             <option value="3">Dorian</option>
             <option value="4">Natural minor</option>
             <option value="5">Phrygian</option>
+        </select>
+        <select id="pace" aria-label="Flight speed" title="Slow, then faster speeds up a little after every hundred drops">
+            <option value="usual">Usual speed</option>
+            <option value="slow">Slow</option>
+            <option value="brisk">Brisk</option>
+            <option value="fast">Fast</option>
+            <option value="rising">Slow, then faster</option>
         </select></div>
     <script src="./flights.js"></script>
 
@@ -301,6 +308,8 @@
         let gameRunning = false;
         let score = 0;
         let speed = 3; // World scroll speed
+        // The chosen pace scales it (keepsakes.js sets the pace; the usual pace is 1).
+        function baseSpeed() { return (3 + level*.12) * (typeof paceFactor === 'function' ? paceFactor() : 1); }
         let gravity = 0.5;
         let velocityY = 0;
         let birdY = window.innerHeight / 2;
@@ -554,7 +563,7 @@
                             playSound('collect');
                             updateFlight();
                             if(score%100===0)beginMigration();
-                            speed = 3 + level*.12;
+                            speed = baseSpeed();
                         }
                     }
                 });
@@ -664,7 +673,7 @@
         init();
 
     </script>
-<script>window.KHAYALI_GAME_HELP={"emoji":"🌙","title":"Dreamscape Forager","tagline":"Drift and gather in a floating dream.","objective":"Four dewdrops carry you to the next landscape. Fly through five and the bay comes round again.","steps":["Press Spacebar or click to hop upward; release to drift down.","Float through Dewdrops to collect them.","A fall gives you a lift. You keep every drop. Revolving changes the scale every 20 drops."],"controls":"Click / Spacebar = hop"};</script><script src="surprises.js"></script><script>
+<script>window.KHAYALI_GAME_HELP={"emoji":"🌙","title":"Dreamscape Forager","tagline":"Drift and gather in a floating dream.","objective":"Four dewdrops carry you to the next landscape. Fly through five and the bay comes round again.","steps":["Tap Space, click or touch for a little hop. Hold it down for a higher flap; let go to drift down.","Float through Dewdrops to collect them.","A fall gives you a lift. You keep every drop. Revolving changes the scale every 20 drops."],"controls":"Click / Spacebar = hop"};</script><script src="surprises.js"></script><script src="keepsakes.js"></script><script>
 if(document.body.classList.contains('quiet')){
     document.getElementById('instructions').textContent='Tap to hop. Let yourself fall.';
 } else {
