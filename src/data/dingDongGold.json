@@ -1,0 +1,794 @@
+[
+  {
+    "start": 1.6,
+    "end": 3.876,
+    "line": "Ding dong, ding dong, ding dong!",
+    "back": false
+  },
+  {
+    "start": 3.876,
+    "end": 5.861,
+    "line": "Who gets the gold?",
+    "back": false
+  },
+  {
+    "start": 5.861,
+    "end": 7.185,
+    "line": "Ding dong, ding dong!",
+    "back": false
+  },
+  {
+    "start": 7.185,
+    "end": 9.73,
+    "line": "Who’s left in the cold?",
+    "back": false
+  },
+  {
+    "start": 9.73,
+    "end": 11.77,
+    "line": "Keep it all the year!",
+    "back": false
+  },
+  {
+    "start": 11.77,
+    "end": 13.91,
+    "line": "Keep it all the year!",
+    "back": false
+  },
+  {
+    "start": 13.91,
+    "end": 16.03,
+    "line": "Keep it all the year!",
+    "back": false
+  },
+  {
+    "start": 16.03,
+    "end": 18.737,
+    "line": "There’s a brand-new Scrooge in the counting house,",
+    "back": false
+  },
+  {
+    "start": 18.737,
+    "end": 20.142,
+    "line": "With a billion in the bank,",
+    "back": false
+  },
+  {
+    "start": 20.142,
+    "end": 21.73,
+    "line": "There’s a clever little model",
+    "back": false
+  },
+  {
+    "start": 21.73,
+    "end": 24.112,
+    "line": "And a million hands to thank.",
+    "back": false
+  },
+  {
+    "start": 24.112,
+    "end": 26.074,
+    "line": "There’s a woman down in Nairobi",
+    "back": false
+  },
+  {
+    "start": 26.074,
+    "end": 28.129,
+    "line": "Teaching silicon to see,",
+    "back": false
+  },
+  {
+    "start": 28.129,
+    "end": 30.161,
+    "line": "And the smarter that the model gets,",
+    "back": false
+  },
+  {
+    "start": 30.161,
+    "end": 31.891,
+    "line": "The richer who will be?",
+    "back": false
+  },
+  {
+    "start": 31.891,
+    "end": 34.35,
+    "line": "Oh, the numbers go up!",
+    "back": false
+  },
+  {
+    "start": 33.851,
+    "end": 35.605,
+    "line": "(Up, up, up!)",
+    "back": true
+  },
+  {
+    "start": 34.35,
+    "end": 36.221,
+    "line": "And the money rolls in!",
+    "back": false
+  },
+  {
+    "start": 35.616,
+    "end": 37.32,
+    "line": "(In, in, in!)",
+    "back": true
+  },
+  {
+    "start": 36.221,
+    "end": 37.731,
+    "line": "Everybody gets a Christmas wish,",
+    "back": false
+  },
+  {
+    "start": 37.731,
+    "end": 41.469,
+    "line": "But tell me who gets to win?",
+    "back": false
+  },
+  {
+    "start": 41.469,
+    "end": 43.63,
+    "line": "Ding dong, who gets the gold?",
+    "back": false
+  },
+  {
+    "start": 43.63,
+    "end": 45.118,
+    "line": "Ding dong, who’s left in the cold?",
+    "back": false
+  },
+  {
+    "start": 45.118,
+    "end": 46.97,
+    "line": "Ho ho ho, let the good times roll,",
+    "back": false
+  },
+  {
+    "start": 46.97,
+    "end": 49.03,
+    "line": "But a billion in the bank won’t buy you a soul!",
+    "back": false
+  },
+  {
+    "start": 49.03,
+    "end": 51.11,
+    "line": "Hey now, hey now, lend an ear,",
+    "back": false
+  },
+  {
+    "start": 51.11,
+    "end": 53.02,
+    "line": "Christmas comes but once a year.",
+    "back": false
+  },
+  {
+    "start": 53.02,
+    "end": 55.13,
+    "line": "If you mean it, make it clear,",
+    "back": false
+  },
+  {
+    "start": 55.13,
+    "end": 57.39,
+    "line": "Keep it, keep it all the year!",
+    "back": false
+  },
+  {
+    "start": 57.39,
+    "end": 59.77,
+    "line": "All the year!",
+    "back": false
+  },
+  {
+    "start": 58.92,
+    "end": 60.14,
+    "line": "(Oh-oh-oh!)",
+    "back": true
+  },
+  {
+    "start": 59.77,
+    "end": 61.65,
+    "line": "All the year!",
+    "back": false
+  },
+  {
+    "start": 60.9,
+    "end": 62.12,
+    "line": "(Oh-oh-oh!)",
+    "back": true
+  },
+  {
+    "start": 61.65,
+    "end": 62.93,
+    "line": "When the bells stop ringing,",
+    "back": false
+  },
+  {
+    "start": 62.93,
+    "end": 65.13,
+    "line": "Will you still be singing?",
+    "back": false
+  },
+  {
+    "start": 65.13,
+    "end": 68.927,
+    "line": "Keep it all, all the year!",
+    "back": false
+  },
+  {
+    "start": 68.36,
+    "end": 70.272,
+    "line": "(Give it, give it)",
+    "back": true
+  },
+  {
+    "start": 68.927,
+    "end": 72.35,
+    "line": "Keep it all, all the year!",
+    "back": false
+  },
+  {
+    "start": 72.35,
+    "end": 74.976,
+    "line": "Marley came with a rattling chain,",
+    "back": false
+  },
+  {
+    "start": 74.976,
+    "end": 76.961,
+    "line": "Every link a pledge he’d made,",
+    "back": false
+  },
+  {
+    "start": 76.961,
+    "end": 78.784,
+    "line": "Every promise he’d amended",
+    "back": false
+  },
+  {
+    "start": 78.784,
+    "end": 81.059,
+    "line": "When the shareholders got paid.",
+    "back": false
+  },
+  {
+    "start": 81.059,
+    "end": 83.11,
+    "line": "\"We shall build it for the people!\"",
+    "back": false
+  },
+  {
+    "start": 83.11,
+    "end": 84.531,
+    "line": "\"We shall keep the people safe!\"",
+    "back": false
+  },
+  {
+    "start": 84.531,
+    "end": 86.934,
+    "line": "Funny how the little footnotes",
+    "back": false
+  },
+  {
+    "start": 86.934,
+    "end": 88.78,
+    "line": "Make the promises escape.",
+    "back": false
+  },
+  {
+    "start": 88.78,
+    "end": 90.37,
+    "line": "Who moved the line?",
+    "back": false
+  },
+  {
+    "start": 90.113,
+    "end": 92.041,
+    "line": "(Who, who, who?)",
+    "back": true
+  },
+  {
+    "start": 90.37,
+    "end": 92.85,
+    "line": "Who changed the rule?",
+    "back": false
+  },
+  {
+    "start": 92.11,
+    "end": 94.073,
+    "line": "(Who, who, who?)",
+    "back": true
+  },
+  {
+    "start": 92.85,
+    "end": 94.53,
+    "line": "Who gets to mark the homework",
+    "back": false
+  },
+  {
+    "start": 94.53,
+    "end": 97.69,
+    "line": "When the teacher owns the school?",
+    "back": false
+  },
+  {
+    "start": 97.69,
+    "end": 99.925,
+    "line": "Ding dong, who gets the gold?",
+    "back": false
+  },
+  {
+    "start": 99.925,
+    "end": 101.458,
+    "line": "Ding dong, who’s left in the cold?",
+    "back": false
+  },
+  {
+    "start": 101.458,
+    "end": 103.501,
+    "line": "Ho ho ho, let the good times roll,",
+    "back": false
+  },
+  {
+    "start": 103.501,
+    "end": 105.75,
+    "line": "But a billion in the bank won’t buy you a soul!",
+    "back": false
+  },
+  {
+    "start": 105.75,
+    "end": 107.75,
+    "line": "Hey now, hey now, lend an ear,",
+    "back": false
+  },
+  {
+    "start": 107.75,
+    "end": 109.968,
+    "line": "Christmas comes but once a year.",
+    "back": false
+  },
+  {
+    "start": 109.968,
+    "end": 111.79,
+    "line": "If you mean it, make it clear,",
+    "back": false
+  },
+  {
+    "start": 111.79,
+    "end": 113.482,
+    "line": "Keep it, keep it all the year!",
+    "back": false
+  },
+  {
+    "start": 113.482,
+    "end": 115.552,
+    "line": "\"Slow it down!\" cried the man at the top,",
+    "back": false
+  },
+  {
+    "start": 115.552,
+    "end": 116.85,
+    "line": "\"There’s a danger up ahead!\"",
+    "back": false
+  },
+  {
+    "start": 116.85,
+    "end": 119.51,
+    "line": "With his engines running night and day",
+    "back": false
+  },
+  {
+    "start": 119.51,
+    "end": 121.15,
+    "line": "And his rivals gaining tread.",
+    "back": false
+  },
+  {
+    "start": 121.15,
+    "end": 123.482,
+    "line": "There’s a ghost beneath the server lights,",
+    "back": false
+  },
+  {
+    "start": 123.482,
+    "end": 125.05,
+    "line": "With a future yet unknown.",
+    "back": false
+  },
+  {
+    "start": 125.05,
+    "end": 127.21,
+    "line": "And the hand that points towards the grave",
+    "back": false
+  },
+  {
+    "start": 127.21,
+    "end": 129.31,
+    "line": "Could be pointing at our own.",
+    "back": false
+  },
+  {
+    "start": 129.31,
+    "end": 131.41,
+    "line": "Is it what will be?",
+    "back": false
+  },
+  {
+    "start": 131.41,
+    "end": 133.21,
+    "line": "Is it what may be?",
+    "back": false
+  },
+  {
+    "start": 133.21,
+    "end": 135.37,
+    "line": "Is the future written down?",
+    "back": false
+  },
+  {
+    "start": 135.37,
+    "end": 137.37,
+    "line": "Can we turn this thing around?",
+    "back": false
+  },
+  {
+    "start": 137.37,
+    "end": 139.283,
+    "line": "Little Tim is at the table,",
+    "back": false
+  },
+  {
+    "start": 139.283,
+    "end": 141.29,
+    "line": "There’s a place for him tonight.",
+    "back": false
+  },
+  {
+    "start": 141.29,
+    "end": 143.416,
+    "line": "If the shadows can be altered,",
+    "back": false
+  },
+  {
+    "start": 143.416,
+    "end": 145.45,
+    "line": "We can change the ending, right?",
+    "back": false
+  },
+  {
+    "start": 145.45,
+    "end": 147.49,
+    "line": "Who’s got the power?",
+    "back": false
+  },
+  {
+    "start": 146.74,
+    "end": 148.523,
+    "line": "(Who’s got the power?)",
+    "back": true
+  },
+  {
+    "start": 147.49,
+    "end": 149.314,
+    "line": "Who’s got the key?",
+    "back": false
+  },
+  {
+    "start": 148.673,
+    "end": 150.404,
+    "line": "(Who’s got the key?)",
+    "back": true
+  },
+  {
+    "start": 149.314,
+    "end": 150.812,
+    "line": "Who pays the bill",
+    "back": false
+  },
+  {
+    "start": 150.812,
+    "end": 153.27,
+    "line": "For the next century?",
+    "back": false
+  },
+  {
+    "start": 153.27,
+    "end": 155.35,
+    "line": "Raise up the wages!",
+    "back": false
+  },
+  {
+    "start": 154.641,
+    "end": 156.592,
+    "line": "(Turn up the sound!)",
+    "back": true
+  },
+  {
+    "start": 155.35,
+    "end": 157.139,
+    "line": "Write down the promise!",
+    "back": false
+  },
+  {
+    "start": 156.603,
+    "end": 158.589,
+    "line": "(Make it hold its ground!)",
+    "back": true
+  },
+  {
+    "start": 157.139,
+    "end": 159.418,
+    "line": "A turkey for Christmas?",
+    "back": false
+  },
+  {
+    "start": 158.67,
+    "end": 160.528,
+    "line": "(That’s very nice!)",
+    "back": true
+  },
+  {
+    "start": 159.418,
+    "end": 162,
+    "line": "A share of tomorrow?",
+    "back": false
+  },
+  {
+    "start": 160.597,
+    "end": 162,
+    "line": "(Now name your price!)",
+    "back": true
+  },
+  {
+    "start": 177.27,
+    "end": 179.73,
+    "line": "Now Scrooge threw open his window,",
+    "back": false
+  },
+  {
+    "start": 179.73,
+    "end": 181.65,
+    "line": "Let the morning sunshine in,",
+    "back": false
+  },
+  {
+    "start": 181.65,
+    "end": 183.715,
+    "line": "And the ghosts had done their business,",
+    "back": false
+  },
+  {
+    "start": 183.715,
+    "end": 185.57,
+    "line": "And the man could start again.",
+    "back": false
+  },
+  {
+    "start": 185.57,
+    "end": 187.662,
+    "line": "But the test is in the morning",
+    "back": false
+  },
+  {
+    "start": 187.662,
+    "end": 189.79,
+    "line": "When the Christmas lights come down,",
+    "back": false
+  },
+  {
+    "start": 189.79,
+    "end": 191.656,
+    "line": "When the board is back in session",
+    "back": false
+  },
+  {
+    "start": 191.656,
+    "end": 195.92,
+    "line": "And there’s no more choir around.",
+    "back": false
+  },
+  {
+    "start": 196.41,
+    "end": 198.85,
+    "line": "Ding dong, who gets the gold?",
+    "back": false
+  },
+  {
+    "start": 198.85,
+    "end": 200.758,
+    "line": "Ding dong, who’s left in the cold?",
+    "back": false
+  },
+  {
+    "start": 200.64,
+    "end": 202.208,
+    "line": "(Ho ho ho)",
+    "back": true
+  },
+  {
+    "start": 200.758,
+    "end": 202.244,
+    "line": "Let the good times roll,",
+    "back": false
+  },
+  {
+    "start": 202.244,
+    "end": 204.333,
+    "line": "But a billion in the bank won’t buy you a soul!",
+    "back": false
+  },
+  {
+    "start": 204.333,
+    "end": 206.772,
+    "line": "Hey now, hey now, lend an ear,",
+    "back": false
+  },
+  {
+    "start": 206.772,
+    "end": 208.39,
+    "line": "Christmas comes but once a year.",
+    "back": false
+  },
+  {
+    "start": 208.39,
+    "end": 210.35,
+    "line": "If you mean it, make it clear,",
+    "back": false
+  },
+  {
+    "start": 210.35,
+    "end": 212.57,
+    "line": "Keep it, keep it all the year!",
+    "back": false
+  },
+  {
+    "start": 212.57,
+    "end": 214.51,
+    "line": "Ding dong, open the door!",
+    "back": false
+  },
+  {
+    "start": 214.51,
+    "end": 216.524,
+    "line": "Ding dong, there’s room for more!",
+    "back": false
+  },
+  {
+    "start": 216.524,
+    "end": 218.41,
+    "line": "Let the good times roll,",
+    "back": false
+  },
+  {
+    "start": 216.754,
+    "end": 218.474,
+    "line": "(Ho ho ho)",
+    "back": true
+  },
+  {
+    "start": 218.41,
+    "end": 220.445,
+    "line": "There’s a little bit of Scrooge in us all!",
+    "back": false
+  },
+  {
+    "start": 220.445,
+    "end": 222.596,
+    "line": "Hey now, hey now, lend an ear,",
+    "back": false
+  },
+  {
+    "start": 222.596,
+    "end": 224.35,
+    "line": "Make tomorrow’s promise here.",
+    "back": false
+  },
+  {
+    "start": 224.35,
+    "end": 226.29,
+    "line": "When the Christmas bells disappear,",
+    "back": false
+  },
+  {
+    "start": 226.29,
+    "end": 228.69,
+    "line": "Keep it, keep it all the year!",
+    "back": false
+  },
+  {
+    "start": 228.69,
+    "end": 231.01,
+    "line": "All the year!",
+    "back": false
+  },
+  {
+    "start": 230.38,
+    "end": 231.6,
+    "line": "(Oh-oh-oh!)",
+    "back": true
+  },
+  {
+    "start": 231.01,
+    "end": 232.87,
+    "line": "All the year!",
+    "back": false
+  },
+  {
+    "start": 232.28,
+    "end": 233.5,
+    "line": "(Oh-oh-oh!)",
+    "back": true
+  },
+  {
+    "start": 232.87,
+    "end": 234.183,
+    "line": "When the market’s open,",
+    "back": false
+  },
+  {
+    "start": 234.183,
+    "end": 236.6,
+    "line": "When the spell is broken,",
+    "back": false
+  },
+  {
+    "start": 236.6,
+    "end": 239.763,
+    "line": "When the ghosts have disappeared...",
+    "back": false
+  },
+  {
+    "start": 239.85,
+    "end": 242.45,
+    "line": "Keep it in January!",
+    "back": false
+  },
+  {
+    "start": 242.45,
+    "end": 243.955,
+    "line": "Keep it in June!",
+    "back": false
+  },
+  {
+    "start": 243.955,
+    "end": 246.05,
+    "line": "Keep it when there’s nobody",
+    "back": false
+  },
+  {
+    "start": 246.05,
+    "end": 248.08,
+    "line": "Singing this tune!",
+    "back": false
+  },
+  {
+    "start": 248.08,
+    "end": 249.984,
+    "line": "Ding dong!",
+    "back": false
+  },
+  {
+    "start": 249.984,
+    "end": 251.53,
+    "line": "All the year!",
+    "back": false
+  },
+  {
+    "start": 251.53,
+    "end": 253.79,
+    "line": "Ding dong!",
+    "back": false
+  },
+  {
+    "start": 253.79,
+    "end": 256.8,
+    "line": "All the year!",
+    "back": false
+  },
+  {
+    "start": 257.25,
+    "end": 260.3,
+    "line": "See you on the twenty-seventh.",
+    "back": false
+  }
+]

@@ -10,6 +10,8 @@ Machine guests can [read The Net](https://www.khayali.xyz/the-net/lyrics.txt) an
 
 [Book of Butterflies](https://www.khayali.xyz/book-of-butterflies) has [timed lyrics](https://www.khayali.xyz/book-of-butterflies/lyrics.txt) and [a musical reply for a machine guest](https://www.khayali.xyz/book-of-butterflies/guest.txt).
 
+[Keep It All the Year](https://www.khayali.xyz/ding-dong-gold) is a Christmas song for the counting house. [Read the lyrics](https://www.khayali.xyz/ding-dong-gold/lyrics.txt) or [answer the bells](https://www.khayali.xyz/ding-dong-gold/guest.txt).
+
 ## Live agents (interactive instruments)
 
 These are small in-app agents that run a piece of the work on a visitor's own input. Each gives a real but bounded taste, then routes to depth.

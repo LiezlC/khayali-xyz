@@ -92,6 +92,27 @@ export default function Stoep() {
         </div>
       </div>
       <a
+        href="/ding-dong-gold"
+        className="group relative mx-auto flex max-w-[1500px] items-center gap-4 overflow-hidden border-y border-amber-300/40 bg-gradient-to-r from-[#2f0b16] via-[#401923] to-[#112723] px-[5%] py-5 sm:gap-8"
+      >
+        <img
+          src="/ding-dong-gold/6.webp"
+          alt=""
+          className="h-24 w-24 rounded-full border border-amber-200/40 object-cover sm:h-32 sm:w-72 sm:rounded-xl"
+        />
+        <span>
+          <span className="block text-xs uppercase tracking-[.18em] text-amber-200">
+            ✦ Christmas on the stoep
+          </span>
+          <span className="my-1 block font-serif text-2xl group-hover:text-amber-200 sm:text-4xl">
+            Keep It All the Year
+          </span>
+          <span className="text-sm text-orange-100">
+            Ding Dong, Who Gets the Gold? · Listen here →
+          </span>
+        </span>
+      </a>
+      <a
         href="/the-net"
         className="group mx-auto flex max-w-[1500px] items-center gap-5 border-t border-teal-200/20 bg-[#071420] px-[5%] py-5 hover:bg-[#0b2631]"
       >

@@ -8,6 +8,7 @@ const STATIC_ROUTES: MetadataRoute.Sitemap = [
   { url: BASE_URL + '/book-of-butterflies', changeFrequency: 'monthly', priority: 0.8 },
   { url: BASE_URL + '/the-net', changeFrequency: 'monthly', priority: 0.8 },
   { url: BASE_URL + '/visit', changeFrequency: 'monthly', priority: 0.8 },
+  { url: BASE_URL + '/ding-dong-gold', changeFrequency: 'monthly', priority: 0.8 },
   { url: BASE_URL, lastModified: new Date(), changeFrequency: 'weekly', priority: 1.0 },
   { url: `${BASE_URL}/music`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.9 },
   { url: `${BASE_URL}/podcasts`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.9 },

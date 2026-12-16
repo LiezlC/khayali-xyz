@@ -11,12 +11,12 @@ export default function SongPlayer({
   base: string;
   video: string;
   frames: readonly (readonly [number, number, string])[];
-  cues: { start: number; end: number; line: string }[];
+  cues: { start: number; end: number; line: string; back?: boolean }[];
 }) {
   const player = useRef<HTMLAudioElement>(null);
   const [now, set] = useState(0);
   const [, image, alt] = frames.filter((f) => now >= f[0]).pop() || frames[0];
-  const cue = cues.find((c) => now >= c.start && now < c.end);
+  const active = cues.filter((c) => now >= c.start && now < c.end);
   return (
     <>
       <div className="grid gap-6 lg:grid-cols-[1.8fr_1fr]">
@@ -36,8 +36,17 @@ export default function SongPlayer({
               alt={alt}
               className="w-full h-auto"
             />
-            <figcaption className="flex min-h-24 items-center justify-center px-4 py-2 text-center font-serif text-xl sm:text-2xl">
-              {cue?.line || "✧"}
+            <figcaption className="flex flex-col min-h-24 items-center justify-center px-4 py-2 text-center font-serif text-xl sm:text-2xl">
+              {active.length
+                ? active.map((c) => (
+                    <span
+                      key={c.start}
+                      className={c.back ? "text-lg italic text-amber-200" : ""}
+                    >
+                      {c.line}
+                    </span>
+                  ))
+                : "✧"}
             </figcaption>
           </figure>
           <p className="my-4 text-sm leading-relaxed text-slate-300">
@@ -66,11 +75,14 @@ export default function SongPlayer({
                 key={c.start}
                 className={
                   "flex w-full gap-3 px-3 py-2 text-left hover:bg-white/10 " +
-                  (cue === c ? "bg-teal-900 text-white" : "text-slate-200")
+                  (active.includes(c)
+                    ? "bg-teal-900 text-white"
+                    : "text-slate-200")
                 }
                 onClick={() => {
                   const a = player.current;
                   if (a) {
+                    set(c.start);
                     a.currentTime = c.start;
                     void a.play().catch(() => {});
                   }
